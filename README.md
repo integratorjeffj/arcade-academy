@@ -2,7 +2,7 @@
 
 **Master AI one game at a time: a deterministic, browser-based arcade that turns AI skills into measurable, banded mastery instead of a slide deck and a quiz.**
 
-[**Live Demo →**](https://integratorjeffj.github.io/ai-arcade-academy)
+[**Live Demo →**](https://integratorjeffj.github.io/arcade-academy)
 
 ## What it does
 
@@ -64,8 +64,8 @@ That weighting is deliberate. A player who only grinds difficulty-1 challenges w
 ## Running it locally
 
 ```bash
-git clone https://github.com/integratorjeffj/ai-arcade-academy.git
-cd ai-arcade-academy
+git clone https://github.com/integratorjeffj/arcade-academy.git
+cd arcade-academy
 npm install
 npm run dev
 ```
