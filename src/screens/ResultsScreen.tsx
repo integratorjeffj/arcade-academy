@@ -93,23 +93,7 @@ function ChallengeResultsBody({
         </Panel>
       )}
 
-      {outcome.badgesEarned.length > 0 && (
-        <Panel className="results-screen__badges" variant="raised">
-          <h2>Badge earned</h2>
-          <ul className="results-screen__badge-list">
-            {outcome.badgesEarned.map((badgeId) => {
-              const badge = getBadge(badgeId)
-              if (!badge) return null
-              return (
-                <li key={badgeId}>
-                  <BadgeIcon shape={badge.icon as BadgeIconShape} title={badge.name} />
-                  <span>{badge.name}</span>
-                </li>
-              )
-            })}
-          </ul>
-        </Panel>
-      )}
+      <BadgesEarnedPanel badgeIds={outcome.badgesEarned} />
 
       <Panel className="results-screen__mastery">
         <h2>Mastery change</h2>
@@ -182,6 +166,8 @@ function BossResultsBody({ screen }: { screen: Extract<ResultsScreen, { kind: 'b
         </dl>
       </Panel>
 
+      <BadgesEarnedPanel badgeIds={outcome.badgesEarned} />
+
       <Panel className="results-screen__breakdown">
         <h2>What was done well</h2>
         <ul>
@@ -209,5 +195,26 @@ function BossResultsBody({ screen }: { screen: Extract<ResultsScreen, { kind: 'b
         <p>{bossChallenge.improvedExplanation}</p>
       </Panel>
     </>
+  )
+}
+
+function BadgesEarnedPanel({ badgeIds }: { badgeIds: string[] }) {
+  if (badgeIds.length === 0) return null
+  return (
+    <Panel className="results-screen__badges" variant="raised">
+      <h2>Badge earned</h2>
+      <ul className="results-screen__badge-list">
+        {badgeIds.map((badgeId) => {
+          const badge = getBadge(badgeId)
+          if (!badge) return null
+          return (
+            <li key={badgeId}>
+              <BadgeIcon shape={badge.icon as BadgeIconShape} title={badge.name} />
+              <span>{badge.name}</span>
+            </li>
+          )
+        })}
+      </ul>
+    </Panel>
   )
 }
