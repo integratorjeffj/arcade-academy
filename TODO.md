@@ -17,7 +17,7 @@ Mirrors Section 9 of the build mission. Check off at each commit.
 - [x] 13. Accessibility pass: keyboard, focus order, ARIA, contrast, reduced motion, untimed mode, mute
 - [x] 14. Audio: Web Audio API generated tones, muted by default
 - [x] 15. Docs: README, ARCHITECTURE, LEARNING-DESIGN, CONTENT-GUIDE, ROADMAP, ADRs
-- [x] 16. Deploy: GitHub Pages via Actions workflow committed; repo creation and push pending (needs `gh` auth or manual push, see README)
+- [x] 16. Deploy: GitHub Pages via Actions, live at https://integratorjeffj.github.io/arcade-academy
 
 ## Definition of done checks
 
