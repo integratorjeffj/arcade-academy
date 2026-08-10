@@ -2,11 +2,21 @@ import { describe, expect, it } from 'vitest'
 import { isLevelUnlocked, unlockRequirementText } from './unlock'
 
 describe('isLevelUnlocked', () => {
-  it('unlocks level 1: no prerequisites and no prior level', () => {
+  it('unlocks level 1: no prerequisites and no prior level to have a boss', () => {
     expect(
       isLevelUnlocked({
         prerequisiteMasteries: [],
-        hasPriorLevel: false,
+        priorLevelHasBoss: false,
+        priorLevelBossScore: null,
+      }),
+    ).toBe(true)
+  })
+
+  it('unlocks a later level whose prior level simply has no boss challenge', () => {
+    expect(
+      isLevelUnlocked({
+        prerequisiteMasteries: [60],
+        priorLevelHasBoss: false,
         priorLevelBossScore: null,
       }),
     ).toBe(true)
@@ -16,7 +26,7 @@ describe('isLevelUnlocked', () => {
     expect(
       isLevelUnlocked({
         prerequisiteMasteries: [60, 60],
-        hasPriorLevel: true,
+        priorLevelHasBoss: true,
         priorLevelBossScore: 0.7,
       }),
     ).toBe(true)
@@ -26,7 +36,7 @@ describe('isLevelUnlocked', () => {
     expect(
       isLevelUnlocked({
         prerequisiteMasteries: [60, 59],
-        hasPriorLevel: true,
+        priorLevelHasBoss: true,
         priorLevelBossScore: 0.7,
       }),
     ).toBe(false)
@@ -36,7 +46,7 @@ describe('isLevelUnlocked', () => {
     expect(
       isLevelUnlocked({
         prerequisiteMasteries: [60, 60],
-        hasPriorLevel: true,
+        priorLevelHasBoss: true,
         priorLevelBossScore: 0.69,
       }),
     ).toBe(false)
@@ -46,7 +56,7 @@ describe('isLevelUnlocked', () => {
     expect(
       isLevelUnlocked({
         prerequisiteMasteries: [60, 60],
-        hasPriorLevel: true,
+        priorLevelHasBoss: true,
         priorLevelBossScore: null,
       }),
     ).toBe(false)
@@ -56,7 +66,7 @@ describe('isLevelUnlocked', () => {
     expect(
       isLevelUnlocked({
         prerequisiteMasteries: [60],
-        hasPriorLevel: true,
+        priorLevelHasBoss: true,
         priorLevelBossScore: 0.7,
       }),
     ).toBe(true)

@@ -4,18 +4,20 @@ export const BOSS_UNLOCK_THRESHOLD = 0.7
 /**
  * A level unlocks when every prerequisite skill is at mastery 60 or higher
  * AND the prior level's boss challenge scored 70 percent or higher.
- * `hasPriorLevel` is false only for Level 1, which makes the boss clause
- * vacuously true; for every other level, a null `priorLevelBossScore` means
- * the boss challenge has not been attempted yet and the clause fails.
+ * `priorLevelHasBoss` is false when the prior level has no boss challenge at
+ * all (including Level 1, which has no prior level), which makes the boss
+ * clause vacuously true. When it's true, a null `priorLevelBossScore` means
+ * the boss challenge exists but has not been attempted yet, so the clause
+ * fails.
  */
 export function isLevelUnlocked(params: {
   prerequisiteMasteries: number[]
-  hasPriorLevel: boolean
+  priorLevelHasBoss: boolean
   priorLevelBossScore: number | null
 }): boolean {
   const prerequisitesMet = params.prerequisiteMasteries.every((m) => m >= MASTERY_UNLOCK_THRESHOLD)
   const bossMet =
-    !params.hasPriorLevel ||
+    !params.priorLevelHasBoss ||
     (params.priorLevelBossScore !== null && params.priorLevelBossScore >= BOSS_UNLOCK_THRESHOLD)
   return prerequisitesMet && bossMet
 }
