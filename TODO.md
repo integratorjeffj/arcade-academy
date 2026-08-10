@@ -15,7 +15,7 @@ Mirrors Section 9 of the build mission. Check off at each commit.
 - [x] 11. Boss challenges + declarative rubric engine + tests
 - [x] 12. ChatGPT provider pack (verify zero engine changes)
 - [x] 13. Accessibility pass: keyboard, focus order, ARIA, contrast, reduced motion, untimed mode, mute
-- [ ] 14. Audio: Web Audio API generated tones, muted by default
+- [x] 14. Audio: Web Audio API generated tones, muted by default
 - [ ] 15. Docs: README, ARCHITECTURE, LEARNING-DESIGN, CONTENT-GUIDE, ROADMAP, ADRs
 - [ ] 16. Deploy: GitHub Pages via Actions, verify live URL
 
