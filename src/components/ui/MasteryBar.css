@@ -1,0 +1,60 @@
+.mastery-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+}
+
+.mastery-bar__label {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.mastery-bar__track {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.mastery-bar__segment {
+  display: inline-block;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1px;
+}
+
+.mastery-bar__segment--filled {
+  background: var(--teal-400);
+  border-color: var(--teal-400);
+}
+
+.mastery-bar__band {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* sizes */
+.mastery-bar--sm .mastery-bar__segment {
+  width: 6px;
+  height: 12px;
+}
+.mastery-bar--sm .mastery-bar__band,
+.mastery-bar--sm .mastery-bar__label {
+  font-size: var(--text-xs);
+}
+
+.mastery-bar--md .mastery-bar__segment {
+  width: 8px;
+  height: 18px;
+}
+
+.mastery-bar--lg .mastery-bar__segment {
+  width: 12px;
+  height: 28px;
+}
+.mastery-bar--lg .mastery-bar__band,
+.mastery-bar--lg .mastery-bar__label {
+  font-size: var(--text-base);
+}

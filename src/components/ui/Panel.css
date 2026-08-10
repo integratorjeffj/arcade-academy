@@ -1,0 +1,11 @@
+.arcade-panel {
+  background: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+}
+
+.arcade-panel--raised {
+  background: var(--surface-raised);
+  border-color: var(--border-strong);
+}
