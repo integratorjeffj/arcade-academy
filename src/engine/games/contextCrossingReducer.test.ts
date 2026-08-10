@@ -28,10 +28,13 @@ function lane(overrides: Partial<Lane>): Lane {
 }
 
 describe('createInitialContextCrossingState', () => {
-  it('starts at the first lane', () => {
+  it('starts at the first lane with a full signal meter and no streak', () => {
     const state = createInitialContextCrossingState({ taskDescription: 'x', lanes: [lane({})] })
     expect(state.currentLaneIndex).toBe(0)
     expect(state.status).toBe('playing')
+    expect(state.signalMeter).toBe(100)
+    expect(state.streak).toBe(0)
+    expect(state.earlyMisses).toEqual([])
   })
 
   it('is immediately complete with no lanes', () => {
@@ -41,7 +44,7 @@ describe('createInitialContextCrossingState', () => {
 })
 
 describe('contextCrossingReducer', () => {
-  it('advances to the next lane on a correct choice', () => {
+  it('advances to the next lane on a correct choice and builds streak', () => {
     const lanes = [lane({ id: 'l1' }), lane({ id: 'l2' })]
     const state = createInitialContextCrossingState({ taskDescription: 'x', lanes })
     const next = contextCrossingReducer(state, {
@@ -51,9 +54,12 @@ describe('contextCrossingReducer', () => {
     })
     expect(next.currentLaneIndex).toBe(1)
     expect(next.laneAttempts.l1).toEqual({ chosenOptionId: 'a', correct: true })
+    expect(next.streak).toBe(1)
+    expect(next.bestStreak).toBe(1)
+    expect(next.signalMeter).toBe(100)
   })
 
-  it('does not advance on a wrong choice, and records the wrong option', () => {
+  it('does not advance on a wrong choice, records the wrong option, and costs signal', () => {
     const lanes = [lane({ id: 'l1' })]
     const state = createInitialContextCrossingState({ taskDescription: 'x', lanes })
     const next = contextCrossingReducer(state, {
@@ -64,6 +70,19 @@ describe('contextCrossingReducer', () => {
     expect(next.currentLaneIndex).toBe(0)
     expect(next.status).toBe('playing')
     expect(next.wrongOptionIdsForCurrentLane).toEqual(['b'])
+    expect(next.signalMeter).toBe(88)
+    expect(next.earlyMisses).toEqual([
+      { laneId: 'l1', laneIndex: 0, prompt: 'What should you do first?', chosenLabel: 'Proceed anyway' },
+    ])
+  })
+
+  it('resets streak immediately on a wrong choice', () => {
+    const lanes = [lane({ id: 'l1' }), lane({ id: 'l2' })]
+    let state = createInitialContextCrossingState({ taskDescription: 'x', lanes })
+    state = contextCrossingReducer(state, { type: 'CHOOSE_OPTION', laneId: 'l1', optionId: 'a' })
+    state = contextCrossingReducer(state, { type: 'CHOOSE_OPTION', laneId: 'l2', optionId: 'b' })
+    expect(state.streak).toBe(0)
+    expect(state.bestStreak).toBe(1)
   })
 
   it('allows a retry after a wrong choice and advances once correct', () => {
@@ -131,5 +150,17 @@ describe('computeContextCrossingResult', () => {
     })
     expect(result.accuracy).toBe(0.5)
     expect(result.decisions.find((d) => d.itemId === 'l2')?.correct).toBe(false)
+    expect(result.signalRemaining).toBe(88)
+  })
+
+  it('only records an early miss once per lane, not on every retry', () => {
+    const lanes = [lane({ id: 'l1' })]
+    let state = createInitialContextCrossingState({ taskDescription: 'x', lanes })
+    state = contextCrossingReducer(state, { type: 'CHOOSE_OPTION', laneId: 'l1', optionId: 'c' })
+    state = contextCrossingReducer(state, { type: 'CHOOSE_OPTION', laneId: 'l1', optionId: 'b' })
+    state = contextCrossingReducer(state, { type: 'CHOOSE_OPTION', laneId: 'l1', optionId: 'a' })
+    expect(state.earlyMisses).toHaveLength(1)
+    expect(state.earlyMisses[0].chosenLabel).toBe('Ignore it')
+    expect(state.signalMeter).toBe(76)
   })
 })

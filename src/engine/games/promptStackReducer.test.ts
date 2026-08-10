@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { PromptToken } from '../../domain'
 import {
+  allCardsPlaced,
   computePromptStackResult,
   computeStructureBonus,
   createInitialPromptStackState,
@@ -27,12 +28,13 @@ function token(overrides: Partial<PromptToken>): PromptToken {
 }
 
 describe('createInitialPromptStackState', () => {
-  it('starts at the first token with no placements', () => {
+  it('starts with an empty hand and no placements', () => {
     const tokens = [token({ id: 't1' }), token({ id: 't2' })]
     const state = createInitialPromptStackState({ scenario: 'x', tokens }, 0)
-    expect(state.currentIndex).toBe(0)
     expect(state.status).toBe('playing')
     expect(state.placements).toEqual({})
+    expect(state.submitted).toBe(false)
+    expect(state.activeCardId).toBeNull()
   })
 
   it('is immediately complete for an empty token list', () => {
@@ -54,52 +56,77 @@ describe('promptStackReducer', () => {
     expect(next.placements).toEqual({})
   })
 
-  it('PLACE_TOKEN records the placement and advances to the next token', () => {
+  it('SELECT_CARD toggles the active card', () => {
     const state = createInitialPromptStackState({ scenario: 'x', tokens }, 0)
-    const next = promptStackReducer(state, {
-      type: 'PLACE_TOKEN',
-      tokenId: 't1',
-      slot: 'objective',
-    })
-    expect(next.placements.t1).toBe('objective')
-    expect(next.currentIndex).toBe(1)
+    const selected = promptStackReducer(state, { type: 'SELECT_CARD', tokenId: 't1' })
+    expect(selected.activeCardId).toBe('t1')
+    const deselected = promptStackReducer(selected, { type: 'SELECT_CARD', tokenId: 't1' })
+    expect(deselected.activeCardId).toBeNull()
+  })
+
+  it('PLACE_CARD records the placement and clears the active card, without revealing correctness', () => {
+    const state = createInitialPromptStackState({ scenario: 'x', tokens }, 0)
+    const next = promptStackReducer(state, { type: 'PLACE_CARD', tokenId: 't1', slot: 'discard' })
+    expect(next.placements.t1).toBe('discard')
+    expect(next.activeCardId).toBeNull()
     expect(next.status).toBe('playing')
   })
 
-  it('completes once every token has been placed', () => {
+  it('RETURN_CARD removes a placement, sending the card back to the hand', () => {
     let state = createInitialPromptStackState({ scenario: 'x', tokens }, 0)
-    state = promptStackReducer(state, { type: 'PLACE_TOKEN', tokenId: 't1', slot: 'objective' })
-    state = promptStackReducer(state, { type: 'PLACE_TOKEN', tokenId: 't2', slot: 'discard' })
-    expect(state.status).toBe('complete')
+    state = promptStackReducer(state, { type: 'PLACE_CARD', tokenId: 't1', slot: 'discard' })
+    state = promptStackReducer(state, { type: 'RETURN_CARD', tokenId: 't1' })
+    expect(state.placements.t1).toBeUndefined()
   })
 
-  it('ignores a placement for a token that is not currently staged', () => {
+  it('allCardsPlaced is false until every token has a slot', () => {
+    let state = createInitialPromptStackState({ scenario: 'x', tokens }, 0)
+    expect(allCardsPlaced(state)).toBe(false)
+    state = promptStackReducer(state, { type: 'PLACE_CARD', tokenId: 't1', slot: 'objective' })
+    expect(allCardsPlaced(state)).toBe(false)
+    state = promptStackReducer(state, { type: 'PLACE_CARD', tokenId: 't2', slot: 'discard' })
+    expect(allCardsPlaced(state)).toBe(true)
+  })
+
+  it('SUBMIT is a no-op until every card is placed', () => {
     const state = createInitialPromptStackState({ scenario: 'x', tokens }, 0)
-    const next = promptStackReducer(state, { type: 'PLACE_TOKEN', tokenId: 't2', slot: 'discard' })
+    const next = promptStackReducer(state, { type: 'SUBMIT' })
     expect(next).toBe(state)
+    expect(next.status).toBe('playing')
+  })
+
+  it('SUBMIT completes the run once every card is placed', () => {
+    let state = createInitialPromptStackState({ scenario: 'x', tokens }, 0)
+    state = promptStackReducer(state, { type: 'PLACE_CARD', tokenId: 't1', slot: 'objective' })
+    state = promptStackReducer(state, { type: 'PLACE_CARD', tokenId: 't2', slot: 'discard' })
+    state = promptStackReducer(state, { type: 'SUBMIT' })
+    expect(state.status).toBe('complete')
+    expect(state.submitted).toBe(true)
   })
 
   it('ignores further actions once complete', () => {
     let state = createInitialPromptStackState({ scenario: 'x', tokens }, 0)
-    state = promptStackReducer(state, { type: 'PLACE_TOKEN', tokenId: 't1', slot: 'objective' })
-    state = promptStackReducer(state, { type: 'PLACE_TOKEN', tokenId: 't2', slot: 'discard' })
+    state = promptStackReducer(state, { type: 'PLACE_CARD', tokenId: 't1', slot: 'objective' })
+    state = promptStackReducer(state, { type: 'PLACE_CARD', tokenId: 't2', slot: 'discard' })
+    state = promptStackReducer(state, { type: 'SUBMIT' })
     const afterComplete = promptStackReducer(state, { type: 'TICK', deltaMs: 500 })
     expect(afterComplete).toBe(state)
   })
 
   it('REQUEST_HINT increments hint count once per token, not repeatedly', () => {
     const state = createInitialPromptStackState({ scenario: 'x', tokens }, 0)
-    const once = promptStackReducer(state, { type: 'REQUEST_HINT' })
-    const twice = promptStackReducer(once, { type: 'REQUEST_HINT' })
+    const once = promptStackReducer(state, { type: 'REQUEST_HINT', tokenId: 't1' })
+    const twice = promptStackReducer(once, { type: 'REQUEST_HINT', tokenId: 't1' })
     expect(once.hintsUsed).toBe(1)
     expect(twice.hintsUsed).toBe(1)
   })
 
-  it('resets the hint-requested flag when moving to the next token', () => {
+  it('tracks hints per token independently', () => {
     let state = createInitialPromptStackState({ scenario: 'x', tokens }, 0)
-    state = promptStackReducer(state, { type: 'REQUEST_HINT' })
-    state = promptStackReducer(state, { type: 'PLACE_TOKEN', tokenId: 't1', slot: 'objective' })
-    expect(state.hintRequestedForCurrent).toBe(false)
+    state = promptStackReducer(state, { type: 'REQUEST_HINT', tokenId: 't1' })
+    state = promptStackReducer(state, { type: 'REQUEST_HINT', tokenId: 't2' })
+    expect(state.hintsUsed).toBe(2)
+    expect(state.hintedTokenIds).toEqual(['t1', 't2'])
   })
 })
 
@@ -111,9 +138,10 @@ describe('computePromptStackResult', () => {
       token({ id: 't3', correctSlot: 'constraints' }),
     ]
     let state = createInitialPromptStackState({ scenario: 'x', tokens }, 0)
-    state = promptStackReducer(state, { type: 'PLACE_TOKEN', tokenId: 't1', slot: 'objective' }) // correct
-    state = promptStackReducer(state, { type: 'PLACE_TOKEN', tokenId: 't2', slot: 'discard' }) // correct
-    state = promptStackReducer(state, { type: 'PLACE_TOKEN', tokenId: 't3', slot: 'examples' }) // wrong
+    state = promptStackReducer(state, { type: 'PLACE_CARD', tokenId: 't1', slot: 'objective' }) // correct
+    state = promptStackReducer(state, { type: 'PLACE_CARD', tokenId: 't2', slot: 'discard' }) // correct
+    state = promptStackReducer(state, { type: 'PLACE_CARD', tokenId: 't3', slot: 'examples' }) // wrong
+    state = promptStackReducer(state, { type: 'SUBMIT' })
 
     const result = computePromptStackResult({
       challengeId: 'c1',
@@ -129,7 +157,8 @@ describe('computePromptStackResult', () => {
   it('never says the item was placed "wrong" -- decisions carry principle, why, and stronger approach', () => {
     const tokens = [token({ id: 't1', correctSlot: 'objective' })]
     let state = createInitialPromptStackState({ scenario: 'x', tokens }, 0)
-    state = promptStackReducer(state, { type: 'PLACE_TOKEN', tokenId: 't1', slot: 'discard' })
+    state = promptStackReducer(state, { type: 'PLACE_CARD', tokenId: 't1', slot: 'discard' })
+    state = promptStackReducer(state, { type: 'SUBMIT' })
     const result = computePromptStackResult({
       challengeId: 'c1',
       skillIds: ['prompt-structure'],
@@ -150,13 +179,14 @@ describe('computeStructureBonus', () => {
   ): PromptStackState {
     return {
       tokens,
-      currentIndex: tokens.length,
-      descendProgress: 0,
       placements,
+      activeCardId: null,
       hintsUsed: 0,
-      hintRequestedForCurrent: false,
+      hintedTokenIds: [],
       startedAt: 0,
       elapsedMs: 0,
+      descendProgress: 0,
+      submitted: true,
       status: 'complete',
     }
   }

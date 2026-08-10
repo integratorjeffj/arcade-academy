@@ -167,5 +167,7 @@ export const challengeResultSchema = z.object({
   falseNegatives: z.number().int().min(0).optional(),
   /** Game-specific XP-only bonus (e.g. Prompt Stack's structure bonus). Never affects accuracy. */
   bonusXp: z.number().int().optional(),
+  /** Context Crossing's signal meter (0-100) at run end, used for its rank calculation. */
+  signalRemaining: z.number().min(0).max(100).optional(),
 })
 export type ChallengeResult = z.infer<typeof challengeResultSchema>

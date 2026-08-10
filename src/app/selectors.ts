@@ -1,4 +1,4 @@
-import type { Course, Level, PlayerProfile, Skill } from '../domain'
+import type { Course, GameMode, Level, PlayerProfile, Skill } from '../domain'
 import { calculateMastery, isLevelUnlocked, isReviewDue, unlockRequirementText } from '../engine'
 import { getChallengesForSkill } from '../content/registry'
 import type { Challenge } from '../domain'
@@ -104,6 +104,13 @@ export function getReviewsDue(profile: PlayerProfile, course: Course, now: numbe
     if (!state) return false
     return isReviewDue({ skillState: state, now, currentSessionCount })
   })
+}
+
+/** Best accuracy ever recorded for a game mode, as a whole percent, or null if never played. */
+export function getBestAccuracyForGameMode(profile: PlayerProfile, gameMode: GameMode): number | null {
+  const attempts = profile.attempts.filter((a) => a.gameMode === gameMode)
+  if (attempts.length === 0) return null
+  return Math.round(Math.max(...attempts.map((a) => a.accuracy)) * 100)
 }
 
 export function getRecentBadges(profile: PlayerProfile, count: number): string[] {

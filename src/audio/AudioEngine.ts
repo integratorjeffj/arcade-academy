@@ -84,6 +84,11 @@ export class AudioEngine {
     this.tone({ frequency: 880, startOffsetSeconds: 0.09, durationMs: 200, peakGain: 0.13 })
   }
 
+  /** A neutral placement click -- carries no correctness signal, used while building a stack. */
+  playPlace(): void {
+    this.tone({ frequency: 440, startOffsetSeconds: 0, durationMs: 60, type: 'square', peakGain: 0.06 })
+  }
+
   playLevelUp(): void {
     this.tone({ frequency: 523, startOffsetSeconds: 0, durationMs: 100, peakGain: 0.11 })
     this.tone({ frequency: 659, startOffsetSeconds: 0.09, durationMs: 100, peakGain: 0.11 })

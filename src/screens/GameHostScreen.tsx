@@ -6,6 +6,8 @@ import './GameHostScreen.css'
 export interface GameHostScreenProps {
   title: string
   score: number
+  /** Label shown before the score value. Defaults to "Score"; games can rename it (e.g. "Cards"). */
+  scoreLabel?: string
   difficulty: Difficulty
   hintsUsed: number
   untimed: boolean
@@ -14,13 +16,17 @@ export interface GameHostScreenProps {
   onTogglePause?: () => void
   onExit: () => void
   liveRegionMessage?: string
+  /** Extra HUD content (streak, meters, mission progress) rendered alongside score/difficulty. */
+  extraStats?: ReactNode
+  onShowTutorial?: () => void
   children: ReactNode
 }
 
-/** Minimal chrome shared by all three games: score, difficulty, hint, pause, exit. */
+/** Shared chrome for all three games: score, difficulty, hint, pause, exit, optional richer HUD. */
 export function GameHostScreen({
   title,
   score,
+  scoreLabel = 'Score',
   difficulty,
   hintsUsed,
   untimed,
@@ -29,6 +35,8 @@ export function GameHostScreen({
   onTogglePause,
   onExit,
   liveRegionMessage,
+  extraStats,
+  onShowTutorial,
   children,
 }: GameHostScreenProps) {
   return (
@@ -36,11 +44,19 @@ export function GameHostScreen({
       <header className="game-host__bar">
         <h1 className="game-host__title">{title}</h1>
         <div className="game-host__stats data-text">
-          <span>Score {score}</span>
+          <span>
+            {scoreLabel} {score}
+          </span>
           <span>Difficulty {difficulty}</span>
           {untimed && <span className="game-host__untimed">Untimed</span>}
+          {extraStats}
         </div>
         <div className="game-host__controls">
+          {onShowTutorial && (
+            <Button variant="ghost" onClick={onShowTutorial}>
+              How to play
+            </Button>
+          )}
           <Button variant="secondary" onClick={onHint}>
             Hint ({hintsUsed} used)
           </Button>

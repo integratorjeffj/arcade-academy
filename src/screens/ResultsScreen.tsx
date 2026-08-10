@@ -1,6 +1,7 @@
-import type { Course } from '../domain'
+import type { ChallengeResult, Course, DecisionRecord } from '../domain'
 import type { ScreenState } from '../app/screenState'
 import { getBadge } from '../content/badges'
+import { REQUIRED_SLOT_BONUS, VERBOSITY_PENALTY } from '../engine'
 import { BadgeIcon, Button, MasteryBar, Panel, type BadgeIconShape } from '../components/ui'
 import './ResultsScreen.css'
 
@@ -43,14 +44,21 @@ function ChallengeResultsBody({
 }) {
   const { result, outcome } = screen
   const accuracyPercent = Math.round(result.accuracy * 100)
+  const accuracyLabel = result.gameMode === 'prompt-stack' ? 'Prompt strength' : 'Accuracy'
+  const headline =
+    result.gameMode === 'context-crossing'
+      ? 'Crossing complete'
+      : result.gameMode === 'prompt-stack'
+        ? 'Build complete'
+        : 'Results'
 
   return (
     <>
       <Panel className="results-screen__summary">
-        <h1>Results</h1>
+        <h1>{headline}</h1>
         <dl className="results-screen__stat-grid data-text">
           <div>
-            <dt>Accuracy</dt>
+            <dt>{accuracyLabel}</dt>
             <dd>{accuracyPercent}%</dd>
           </div>
           <div>
@@ -71,6 +79,9 @@ function ChallengeResultsBody({
           <p className="results-screen__level-up">Level up! Now level {outcome.newLevel}.</p>
         )}
       </Panel>
+
+      {result.gameMode === 'prompt-stack' && <PromptStrengthBreakdown result={result} />}
+      {result.gameMode === 'context-crossing' && <CrossingCompletePanel result={result} />}
 
       {(result.falsePositives !== undefined || result.falseNegatives !== undefined) && (
         <Panel className="results-screen__calibration">
@@ -195,6 +206,114 @@ function BossResultsBody({ screen }: { screen: Extract<ResultsScreen, { kind: 'b
         <p>{bossChallenge.improvedExplanation}</p>
       </Panel>
     </>
+  )
+}
+
+function PromptStrengthBreakdown({ result }: { result: ChallengeResult }) {
+  const correctRequiredCount = result.decisions.filter(
+    (d) => d.correct && d.correctValues[0] !== 'discard',
+  ).length
+  const requiredBonus = REQUIRED_SLOT_BONUS * correctRequiredCount
+  const verbosityPenaltyTotal = Math.max(0, requiredBonus - (result.bonusXp ?? 0))
+  const verbosityCount = Math.round(verbosityPenaltyTotal / VERBOSITY_PENALTY)
+
+  return (
+    <Panel className="results-screen__breakdown-panel">
+      <h2>Build breakdown</h2>
+      <ul className="results-screen__breakdown-lines data-text">
+        {correctRequiredCount > 0 && (
+          <li className="results-screen__breakdown-line results-screen__breakdown-line--positive">
+            <span>
+              +{REQUIRED_SLOT_BONUS} &times; {correctRequiredCount} required slot
+              {correctRequiredCount === 1 ? '' : 's'} filled correctly
+            </span>
+            <span>+{requiredBonus}</span>
+          </li>
+        )}
+        {verbosityCount > 0 && (
+          <li className="results-screen__breakdown-line results-screen__breakdown-line--negative">
+            <span>
+              -{VERBOSITY_PENALTY} &times; {verbosityCount} verbosity card
+              {verbosityCount === 1 ? '' : 's'} accepted instead of discarded
+            </span>
+            <span>-{verbosityCount * VERBOSITY_PENALTY}</span>
+          </li>
+        )}
+        <li className="results-screen__breakdown-line results-screen__breakdown-line--total">
+          <span>Structure bonus XP</span>
+          <span>{(result.bonusXp ?? 0) >= 0 ? '+' : ''}{result.bonusXp ?? 0}</span>
+        </li>
+      </ul>
+    </Panel>
+  )
+}
+
+const RANKS = [
+  { min: 0.9, minSignal: 80, label: 'Signal Master' },
+  { min: 0.75, minSignal: 55, label: 'Steady Operator' },
+  { min: 0.5, minSignal: 0, label: 'Field Trainee' },
+]
+
+function computeRank(accuracy: number, signalRemaining: number): string {
+  for (const rank of RANKS) {
+    if (accuracy >= rank.min && signalRemaining >= rank.minSignal) return rank.label
+  }
+  return 'Needs Recalibration'
+}
+
+function longestStreak(decisions: DecisionRecord[]): number {
+  let best = 0
+  let current = 0
+  for (const decision of decisions) {
+    current = decision.correct ? current + 1 : 0
+    best = Math.max(best, current)
+  }
+  return best
+}
+
+function CrossingCompletePanel({ result }: { result: ChallengeResult }) {
+  const signalRemaining = result.signalRemaining ?? 100
+  const rank = computeRank(result.accuracy, signalRemaining)
+  const bestStreak = longestStreak(result.decisions)
+  const wentWell = result.decisions.filter((d) => d.correct).slice(0, 3)
+  const watchOutFor = result.decisions.find((d) => !d.correct)
+
+  return (
+    <Panel className="results-screen__crossing" variant="raised">
+      <h2>Rank: {rank}</h2>
+      <dl className="results-screen__stat-grid data-text">
+        <div>
+          <dt>Signal retained</dt>
+          <dd>{signalRemaining}%</dd>
+        </div>
+        <div>
+          <dt>Best streak</dt>
+          <dd>{bestStreak}</dd>
+        </div>
+        <div>
+          <dt>Stages cleared</dt>
+          <dd>{result.decisions.length}</dd>
+        </div>
+      </dl>
+
+      {wentWell.length > 0 && (
+        <div className="results-screen__crossing-section">
+          <h3>What you did well</h3>
+          <ul>
+            {wentWell.map((d) => (
+              <li key={d.itemId}>{d.principle}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {watchOutFor && (
+        <div className="results-screen__crossing-section">
+          <h3>Watch out for</h3>
+          <p>{watchOutFor.strongerApproach}</p>
+        </div>
+      )}
+    </Panel>
   )
 }
 

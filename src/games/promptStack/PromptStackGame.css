@@ -1,89 +1,230 @@
+.prompt-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+.prompt-stack__eyebrow {
+  color: var(--amber-400);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0;
+}
+
 .prompt-stack__scenario {
   color: var(--text-muted);
-  margin-bottom: var(--space-5);
   max-width: 48rem;
-}
-
-.prompt-stack__staging {
-  background: var(--surface-raised);
-  border: 1px solid var(--amber-400);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4) var(--space-5);
-  max-width: 32rem;
-  margin: 0 auto var(--space-6);
-  transition: transform var(--transition-fast);
-}
-
-.prompt-stack__token-label {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  color: var(--amber-400);
-  margin: 0 0 var(--space-2);
-}
-
-.prompt-stack__token-text {
   margin: 0;
+}
+
+/* Hand: cards you're holding, styled with real depth so they read as game pieces. */
+.prompt-stack__hand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  min-height: 6.5rem;
+  padding: var(--space-3);
+  background: var(--surface-page);
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.prompt-stack__hand-empty {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  align-self: center;
+  margin: 0 auto;
+}
+
+.prompt-card {
+  text-align: left;
+  width: 13rem;
+  background: linear-gradient(160deg, var(--surface-raised), var(--surface-panel));
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  cursor: grab;
+  font-family: inherit;
+  color: inherit;
+  box-shadow: 0 2px 0 var(--ink-900);
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.prompt-card:hover:not(.prompt-card--active) {
+  transform: translateY(-3px);
+  border-color: var(--teal-400);
+}
+
+.prompt-card--active {
+  border-color: var(--amber-400);
+  box-shadow:
+    0 0 0 1px var(--amber-400),
+    0 6px 0 var(--ink-900);
+  transform: translateY(-5px);
+}
+
+.prompt-card__label {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  color: var(--amber-400);
+  margin-bottom: var(--space-1);
+}
+
+.prompt-card__text {
+  display: block;
+  font-size: var(--text-sm);
   color: var(--text-primary);
 }
 
-.prompt-stack__hint {
-  margin: var(--space-3) 0 0;
+.prompt-card__hint {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
   color: var(--teal-400);
-  font-size: var(--text-sm);
 }
 
+/* Frame: the build target. */
 .prompt-stack__frame {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
 }
 
-.prompt-stack__slot,
-.prompt-stack__discard {
-  text-align: left;
+.prompt-slot {
   background: var(--surface-panel);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: var(--space-3);
-  cursor: pointer;
-  min-height: 5rem;
-  font-family: inherit;
-  color: inherit;
+  padding: var(--space-1);
+  display: flex;
+  flex-direction: column;
+  min-height: 6rem;
+  transition: border-color var(--transition-fast);
 }
 
-.prompt-stack__slot:hover:not(:disabled),
-.prompt-stack__discard:hover:not(:disabled) {
+.prompt-slot--targetable {
   border-color: var(--teal-400);
+  border-style: dashed;
 }
 
-.prompt-stack__slot:disabled,
-.prompt-stack__discard:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-.prompt-stack__discard {
-  max-width: 20rem;
+.prompt-slot--discard {
   border-style: dashed;
   border-color: var(--rose-400);
 }
 
-.prompt-stack__slot-label {
+.prompt-slot--discard.prompt-slot--targetable {
+  border-color: var(--rose-300);
+}
+
+.prompt-slot__target {
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  color: inherit;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.prompt-slot__target:hover:not(:disabled) {
+  background: var(--surface-raised);
+}
+
+.prompt-slot__target:disabled {
+  cursor: default;
+}
+
+.prompt-slot__label {
   display: block;
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-muted);
-  margin-bottom: var(--space-2);
 }
 
-.prompt-stack__slot-items {
+.prompt-slot__cue {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--teal-400);
+}
+
+.prompt-slot__items {
   list-style: none;
-  padding: 0;
+  padding: var(--space-1) var(--space-2) var(--space-2);
   margin: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+}
+
+.prompt-slot__chip {
+  width: 100%;
+  text-align: left;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-2);
   font-size: var(--text-sm);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.prompt-slot__chip:hover {
+  border-color: var(--rose-300);
+  color: var(--rose-300);
+}
+
+/* Submit row */
+.prompt-stack__submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.prompt-stack__submit-hint {
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.prompt-stack__submit {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--amber-400);
+  background: var(--amber-400);
+  color: var(--ink-900);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.prompt-stack__submit:hover:not(:disabled) {
+  background: var(--amber-300);
+}
+
+.prompt-stack__submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.prompt-stack__submit:disabled {
+  background: transparent;
+  color: var(--text-muted);
+  border-color: var(--border-subtle);
+  cursor: not-allowed;
 }

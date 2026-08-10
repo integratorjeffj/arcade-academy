@@ -4,6 +4,7 @@ import { calculateLevel, xpToNextLevel } from '../engine'
 import { getChallengesForSkill } from '../content/registry'
 import { getBadge } from '../content/badges'
 import {
+  getBestAccuracyForGameMode,
   getCurrentLevel,
   getLevelUnlockState,
   getOverallMastery,
@@ -35,17 +36,29 @@ const GAME_CABINETS = [
   {
     gameMode: 'prompt-stack' as const,
     title: 'Prompt Stack',
-    description: 'Route components into a working prompt.',
+    tagline: 'Build a prompt that actually works.',
+    description:
+      'A deck of real prompt components. Route each card into the slot where it belongs, discard the noise, and submit a stack you would actually send.',
+    skillTrained: 'Prompt structure',
+    icon: 'stack' as const,
   },
   {
     gameMode: 'context-crossing' as const,
     title: 'Context Crossing',
-    description: 'Cross a task through workflow decisions.',
+    tagline: 'Cross a workflow decision by decision.',
+    description:
+      'A short workflow task, staged as a crossing. Pick a strategy at each stage: a weak call costs signal, and can come back to bite you further down the line.',
+    skillTrained: 'Workflow judgment',
+    icon: 'crossing' as const,
   },
   {
     gameMode: 'hallucination-defender' as const,
     title: 'Hallucination Defender',
-    description: 'Sort claims by how well they are supported.',
+    tagline: 'Coming soon.',
+    description:
+      'Sort claims by how well they are supported, scored on both what you missed and what you over-rejected. In development for the next release.',
+    skillTrained: 'Calibrated trust',
+    icon: 'shield' as const,
   },
 ]
 
@@ -127,15 +140,48 @@ export function DashboardScreen({
         <h2 id="cabinets-heading">Game cabinets</h2>
         <div className="dashboard__cabinet-grid">
           {GAME_CABINETS.map((cabinet) => {
-            const challenge = currentSkills
+            const gameChallenges = currentSkills
               .flatMap((skill) => getChallengesForSkill(provider.id, skill.id))
-              .find((c) => c.gameMode === cabinet.gameMode)
+              .filter((c) => c.gameMode === cabinet.gameMode)
+            const challenge = gameChallenges[0]
+            const bestScore = getBestAccuracyForGameMode(profile, cabinet.gameMode)
+            const difficulties = gameChallenges.map((c) => c.difficulty)
+            const isComingSoon = gameChallenges.length === 0
+
             return (
-              <Panel variant="raised" key={cabinet.gameMode} className="cabinet">
+              <Panel
+                variant="raised"
+                key={cabinet.gameMode}
+                className={`cabinet${isComingSoon ? ' cabinet--soon' : ''}`}
+              >
+                <div className={`cabinet__art cabinet__art--${cabinet.gameMode}`}>
+                  <BadgeIcon shape={cabinet.icon as BadgeIconShape} size={32} />
+                </div>
                 <h3>{cabinet.title}</h3>
+                <p className="cabinet__tagline">{cabinet.tagline}</p>
                 <p className="dashboard__muted">{cabinet.description}</p>
+                <dl className="cabinet__stats data-text">
+                  <div>
+                    <dt>Trains</dt>
+                    <dd>{cabinet.skillTrained}</dd>
+                  </div>
+                  {!isComingSoon && (
+                    <div>
+                      <dt>Difficulty</dt>
+                      <dd>
+                        {Math.min(...difficulties)}-{Math.max(...difficulties)}
+                      </dd>
+                    </div>
+                  )}
+                  {bestScore !== null && (
+                    <div>
+                      <dt>Best score</dt>
+                      <dd>{bestScore}%</dd>
+                    </div>
+                  )}
+                </dl>
                 {challenge ? (
-                  <Button variant="secondary" onClick={() => onPlayChallenge(challenge.id)}>
+                  <Button variant="primary" onClick={() => onPlayChallenge(challenge.id)}>
                     Play
                   </Button>
                 ) : (

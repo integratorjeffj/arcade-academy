@@ -29,20 +29,27 @@ export const PROMPT_FRAME_SLOTS: PromptSlot[] = [
 
 export interface PromptStackState {
   tokens: PromptToken[]
-  currentIndex: number
-  descendProgress: number
+  /** Slots chosen so far. A token with no entry is still in the hand, unplaced. */
   placements: Record<string, PromptSlot>
+  /** The card the player has picked up, waiting for a slot tap to place it. */
+  activeCardId: string | null
   hintsUsed: number
-  hintRequestedForCurrent: boolean
+  hintedTokenIds: string[]
   startedAt: number
   elapsedMs: number
+  descendProgress: number
+  /** True once SUBMIT has been dispatched -- correctness is never revealed before this. */
+  submitted: boolean
   status: 'playing' | 'complete'
 }
 
 export type PromptStackAction =
   | { type: 'TICK'; deltaMs: number }
-  | { type: 'PLACE_TOKEN'; tokenId: string; slot: PromptSlot }
-  | { type: 'REQUEST_HINT' }
+  | { type: 'SELECT_CARD'; tokenId: string }
+  | { type: 'PLACE_CARD'; tokenId: string; slot: PromptSlot }
+  | { type: 'RETURN_CARD'; tokenId: string }
+  | { type: 'REQUEST_HINT'; tokenId: string }
+  | { type: 'SUBMIT' }
 
 export function createInitialPromptStackState(
   payload: PromptStackPayload,
@@ -50,18 +57,23 @@ export function createInitialPromptStackState(
 ): PromptStackState {
   return {
     tokens: payload.tokens,
-    currentIndex: 0,
-    descendProgress: 0,
     placements: {},
+    activeCardId: null,
     hintsUsed: 0,
-    hintRequestedForCurrent: false,
+    hintedTokenIds: [],
     startedAt: now,
     elapsedMs: 0,
+    descendProgress: 0,
+    submitted: false,
     status: payload.tokens.length === 0 ? 'complete' : 'playing',
   }
 }
 
-/** Pure reducer: (state, action) => state. TICK only advances cosmetic descent progress. */
+export function allCardsPlaced(state: PromptStackState): boolean {
+  return state.tokens.every((t) => state.placements[t.id] !== undefined)
+}
+
+/** Pure reducer: (state, action) => state. Placement never reveals correctness; only SUBMIT does. */
 export function promptStackReducer(
   state: PromptStackState,
   action: PromptStackAction,
@@ -75,27 +87,37 @@ export function promptStackReducer(
       return { ...state, elapsedMs, descendProgress }
     }
 
-    case 'REQUEST_HINT': {
-      if (state.hintRequestedForCurrent) return state
-      return { ...state, hintsUsed: state.hintsUsed + 1, hintRequestedForCurrent: true }
+    case 'SELECT_CARD': {
+      if (!state.tokens.some((t) => t.id === action.tokenId)) return state
+      if (state.placements[action.tokenId] !== undefined) return state
+      return { ...state, activeCardId: state.activeCardId === action.tokenId ? null : action.tokenId }
     }
 
-    case 'PLACE_TOKEN': {
-      const current = state.tokens[state.currentIndex]
-      if (!current || current.id !== action.tokenId) return state
-
+    case 'PLACE_CARD': {
+      if (!state.tokens.some((t) => t.id === action.tokenId)) return state
       const placements = { ...state.placements, [action.tokenId]: action.slot }
-      const nextIndex = state.currentIndex + 1
-      const isComplete = nextIndex >= state.tokens.length
+      return { ...state, placements, activeCardId: null }
+    }
 
+    case 'RETURN_CARD': {
+      if (state.placements[action.tokenId] === undefined) return state
+      const placements = { ...state.placements }
+      delete placements[action.tokenId]
+      return { ...state, placements }
+    }
+
+    case 'REQUEST_HINT': {
+      if (state.hintedTokenIds.includes(action.tokenId)) return state
       return {
         ...state,
-        placements,
-        currentIndex: nextIndex,
-        descendProgress: 0,
-        hintRequestedForCurrent: false,
-        status: isComplete ? 'complete' : 'playing',
+        hintsUsed: state.hintsUsed + 1,
+        hintedTokenIds: [...state.hintedTokenIds, action.tokenId],
       }
+    }
+
+    case 'SUBMIT': {
+      if (!allCardsPlaced(state)) return state
+      return { ...state, submitted: true, status: 'complete' }
     }
 
     default:
@@ -103,8 +125,8 @@ export function promptStackReducer(
   }
 }
 
-const VERBOSITY_PENALTY = 10
-const REQUIRED_SLOT_BONUS = 5
+export const VERBOSITY_PENALTY = 10
+export const REQUIRED_SLOT_BONUS = 5
 
 /** Additive XP bonus layered on top of the standard formula, not accuracy. */
 export function computeStructureBonus(state: PromptStackState): number {

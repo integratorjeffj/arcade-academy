@@ -1,70 +1,233 @@
-.context-crossing__task {
-  color: var(--text-muted);
-  margin-bottom: var(--space-6);
-  max-width: 48rem;
+.context-crossing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 56rem;
+  margin: 0 auto;
 }
 
+.context-crossing__eyebrow {
+  color: var(--amber-400);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0;
+}
+
+.context-crossing__task {
+  color: var(--text-muted);
+  max-width: 48rem;
+  margin: 0;
+}
+
+/* Board: the bridge/path metaphor. */
+.context-crossing__board {
+  background: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.context-crossing__track {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-2) var(--space-2);
+}
+
+.context-crossing__track::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: var(--space-2);
+  right: var(--space-2);
+  height: 2px;
+  background: var(--border-subtle);
+  transform: translateY(-50%);
+}
+
+.context-crossing__track-fill {
+  position: absolute;
+  top: 50%;
+  left: var(--space-2);
+  height: 2px;
+  background: var(--amber-400);
+  transform: translateY(-50%);
+  transition: width var(--transition-base);
+}
+
+.context-crossing__node {
+  position: relative;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--surface-raised);
+  border: 2px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  transition:
+    border-color var(--transition-base),
+    background var(--transition-base),
+    transform var(--transition-base);
+}
+
+.context-crossing__node--passed {
+  border-color: var(--amber-400);
+  background: var(--amber-400);
+  color: var(--ink-900);
+}
+
+.context-crossing__node--current {
+  border-color: var(--teal-400);
+  transform: scale(1.3);
+  box-shadow: 0 0 0 4px rgba(63, 169, 160, 0.25);
+  color: var(--text-primary);
+}
+
+.context-crossing__meters {
+  display: flex;
+  gap: var(--space-5);
+}
+
+.context-crossing__meter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-muted);
+  flex-grow: 1;
+}
+
+.context-crossing__meter-track {
+  flex-grow: 1;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--surface-raised);
+  overflow: hidden;
+}
+
+.context-crossing__meter-fill {
+  height: 100%;
+  background: var(--teal-400);
+  transition: width var(--transition-base);
+}
+
+.context-crossing__meter-fill--mid {
+  background: var(--amber-400);
+}
+
+.context-crossing__meter-fill--low {
+  background: var(--rose-400);
+}
+
+/* Lane / stage detail */
 .context-crossing__lane {
-  max-width: 36rem;
-  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 
 .context-crossing__lane-prompt {
   font-family: var(--font-display);
   font-size: var(--text-lg);
-  margin-bottom: var(--space-4);
 }
 
-.context-crossing__options {
+.context-crossing__discrepancy {
+  background: var(--surface-raised);
+  border: 1px solid var(--plum-400);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.context-crossing__discrepancy-title {
+  color: var(--plum-300);
+  text-transform: uppercase;
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  margin: 0 0 var(--space-2);
+}
+
+/* Strategy cards */
+.context-crossing__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-3);
+}
+
+.strategy-card {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.context-crossing__option {
+  align-items: flex-start;
+  gap: var(--space-3);
   text-align: left;
-  background: var(--surface-panel);
+  background: linear-gradient(160deg, var(--surface-raised), var(--surface-panel));
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4);
   cursor: pointer;
   font-family: inherit;
   font-size: var(--text-base);
   color: var(--text-primary);
+  box-shadow: 0 2px 0 var(--ink-900);
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
-.context-crossing__option:hover {
+.strategy-card:hover {
   border-color: var(--teal-400);
+  transform: translateY(-2px);
 }
 
-.context-crossing__option--tried {
+.strategy-card:active {
+  transform: translateY(0);
+}
+
+.strategy-card svg {
+  flex-shrink: 0;
+  color: var(--amber-400);
+  margin-top: 0.15rem;
+}
+
+.strategy-card__label {
+  flex-grow: 1;
+}
+
+.strategy-card__tried {
+  display: block;
+  color: var(--rose-300);
+  font-size: var(--text-xs);
+  margin-top: var(--space-1);
+}
+
+.strategy-card--tried {
   border-color: var(--rose-400);
   opacity: 0.7;
 }
 
-.context-crossing__option--hint {
+.strategy-card--hint {
   border-color: var(--teal-400);
   box-shadow: 0 0 0 1px var(--teal-400);
 }
 
-.context-crossing__tried-note {
-  color: var(--rose-300);
-  font-size: var(--text-xs);
-}
-
 .context-crossing__consequence {
-  margin-top: var(--space-4);
   padding: var(--space-4);
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--rose-400);
 }
 
-.context-crossing__consequence--correct {
-  border-color: var(--teal-400);
-}
-
-.context-crossing__consequence--weaker {
-  border-color: var(--rose-400);
+.context-crossing__consequence-title {
+  color: var(--rose-300);
+  text-transform: uppercase;
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  margin: 0 0 var(--space-2);
 }
 
 .context-crossing__coaching {
