@@ -13,6 +13,8 @@ export const attemptSchema = z.object({
   timestamp: z.number(),
   sessionId: z.string().min(1),
   isDelayedReview: z.boolean(),
+  falsePositiveRate: z.number().min(0).max(1).nullable(),
+  falseNegativeRate: z.number().min(0).max(1).nullable(),
 })
 export type Attempt = z.infer<typeof attemptSchema>
 
@@ -29,7 +31,11 @@ export type BossAttempt = z.infer<typeof bossAttemptSchema>
 export const skillStateSchema = z.object({
   skillId: z.string().min(1),
   difficulty: difficultySchema,
-  reviewDueAt: z.number().nullable(),
+  // A spaced review is pending after a demotion. It becomes due at whichever
+  // comes first: 24 hours elapsed, or 2 more sessions started. Both fields
+  // are null when no review is pending.
+  reviewScheduledAt: z.number().nullable(),
+  reviewSessionCountAtScheduling: z.number().int().min(0).nullable(),
 })
 export type SkillState = z.infer<typeof skillStateSchema>
 
