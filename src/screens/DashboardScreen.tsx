@@ -1,0 +1,198 @@
+import { useMemo } from 'react'
+import type { Course, PlayerProfile, Provider } from '../domain'
+import { calculateLevel, xpToNextLevel } from '../engine'
+import { getChallengesForSkill } from '../content/registry'
+import { getBadge } from '../content/badges'
+import {
+  getCurrentLevel,
+  getLevelUnlockState,
+  getOverallMastery,
+  getRecentBadges,
+  getReviewsDue,
+  getSkillsForLevel,
+  pickRecommendedChallenge,
+} from '../app/selectors'
+import {
+  BadgeIcon,
+  Button,
+  MarqueeHeader,
+  MasteryBar,
+  Panel,
+  type BadgeIconShape,
+} from '../components/ui'
+import './DashboardScreen.css'
+
+export interface DashboardScreenProps {
+  profile: PlayerProfile
+  provider: Provider
+  course: Course
+  onPlayChallenge: (challengeId: string) => void
+  onOpenProgressionMap: () => void
+  onOpenProfile: () => void
+}
+
+const GAME_CABINETS = [
+  {
+    gameMode: 'prompt-stack' as const,
+    title: 'Prompt Stack',
+    description: 'Route components into a working prompt.',
+  },
+  {
+    gameMode: 'context-crossing' as const,
+    title: 'Context Crossing',
+    description: 'Cross a task through workflow decisions.',
+  },
+  {
+    gameMode: 'hallucination-defender' as const,
+    title: 'Hallucination Defender',
+    description: 'Sort claims by how well they are supported.',
+  },
+]
+
+export function DashboardScreen({
+  profile,
+  provider,
+  course,
+  onPlayChallenge,
+  onOpenProgressionMap,
+  onOpenProfile,
+}: DashboardScreenProps) {
+  const level = calculateLevel(profile.totalXp)
+  const xpToNext = xpToNextLevel(profile.totalXp)
+  const overallMastery = getOverallMastery(profile, course)
+  const currentLevel = getCurrentLevel(profile, course)
+  const currentSkills = getSkillsForLevel(course, currentLevel)
+  const recommended = pickRecommendedChallenge(profile, provider.id, course)
+  const lockedLevels = course.levels.filter(
+    (l) => !getLevelUnlockState(profile, course, l).unlocked,
+  )
+  const recentBadgeIds = getRecentBadges(profile, 3)
+  // One-off read of wall-clock time for a "ready for review" check; not a live clock.
+  // eslint-disable-next-line react-hooks/purity
+  const now = useMemo(() => Date.now(), [])
+  const reviewsDue = getReviewsDue(profile, course, now)
+
+  return (
+    <div className="dashboard">
+      <MarqueeHeader
+        title="AI Arcade Academy"
+        subtitle={`${provider.name}. ${provider.tagline}`}
+        action={
+          <div className="dashboard__marquee-stats data-text">
+            <span>Level {level}</span>
+            <span>{profile.totalXp} XP</span>
+          </div>
+        }
+      />
+
+      <div className="dashboard__grid">
+        <Panel className="dashboard__status">
+          <h2>Your progress</h2>
+          <p className="dashboard__path">
+            Current path: <strong>{currentLevel.title}</strong>
+          </p>
+          <MasteryBar mastery={overallMastery} size="lg" label="Overall mastery" />
+          <p className="dashboard__xp-note data-text">
+            {xpToNext} XP to level {level + 1}
+          </p>
+        </Panel>
+
+        <Panel className="dashboard__recommended">
+          <h2>Recommended next</h2>
+          {recommended ? (
+            <>
+              <p>{currentSkills.find((s) => recommended.skillIds.includes(s.id))?.name}</p>
+              <Button variant="primary" onClick={() => onPlayChallenge(recommended.id)}>
+                Play now
+              </Button>
+            </>
+          ) : (
+            <p className="dashboard__muted">No challenges available yet for this level.</p>
+          )}
+        </Panel>
+
+        {reviewsDue.length > 0 && (
+          <Panel className="dashboard__reviews">
+            <h2>Ready for review</h2>
+            <ul>
+              {reviewsDue.map((skill) => (
+                <li key={skill.id}>{skill.name}</li>
+              ))}
+            </ul>
+          </Panel>
+        )}
+      </div>
+
+      <section aria-labelledby="cabinets-heading" className="dashboard__cabinets">
+        <h2 id="cabinets-heading">Game cabinets</h2>
+        <div className="dashboard__cabinet-grid">
+          {GAME_CABINETS.map((cabinet) => {
+            const challenge = currentSkills
+              .flatMap((skill) => getChallengesForSkill(provider.id, skill.id))
+              .find((c) => c.gameMode === cabinet.gameMode)
+            return (
+              <Panel variant="raised" key={cabinet.gameMode} className="cabinet">
+                <h3>{cabinet.title}</h3>
+                <p className="dashboard__muted">{cabinet.description}</p>
+                {challenge ? (
+                  <Button variant="secondary" onClick={() => onPlayChallenge(challenge.id)}>
+                    Play
+                  </Button>
+                ) : (
+                  <p className="cabinet__soon">Coming soon</p>
+                )}
+              </Panel>
+            )
+          })}
+        </div>
+      </section>
+
+      <div className="dashboard__grid">
+        <Panel className="dashboard__locked">
+          <h2>Locked levels</h2>
+          {lockedLevels.length === 0 ? (
+            <p className="dashboard__muted">Everything currently available is unlocked.</p>
+          ) : (
+            <ul>
+              {lockedLevels.map((l) => (
+                <li key={l.id}>
+                  <strong>{l.title}</strong>
+                  <span className="dashboard__muted">
+                    {' '}
+                    — {getLevelUnlockState(profile, course, l).requirementText}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Button variant="ghost" onClick={onOpenProgressionMap}>
+            View full progression map
+          </Button>
+        </Panel>
+
+        <Panel className="dashboard__badges">
+          <h2>Recent badges</h2>
+          {recentBadgeIds.length === 0 ? (
+            <p className="dashboard__muted">No badges earned yet.</p>
+          ) : (
+            <ul className="dashboard__badge-list">
+              {recentBadgeIds.map((badgeId) => {
+                const badge = getBadge(badgeId)
+                if (!badge) return null
+                return (
+                  <li key={badgeId} className="dashboard__badge">
+                    <BadgeIcon shape={badge.icon as BadgeIconShape} title={badge.name} />
+                    <span>{badge.name}</span>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          <Button variant="ghost" onClick={onOpenProfile}>
+            View all achievements
+          </Button>
+        </Panel>
+      </div>
+    </div>
+  )
+}

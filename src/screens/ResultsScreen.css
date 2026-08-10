@@ -1,0 +1,116 @@
+.results-screen {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.results-screen__stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-4) 0 0;
+}
+
+.results-screen__stat-grid dt {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.results-screen__stat-grid dd {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xl);
+  color: var(--amber-400);
+}
+
+.results-screen__bonus {
+  color: var(--teal-400);
+  font-size: var(--text-sm);
+}
+
+.results-screen__level-up {
+  margin-top: var(--space-4);
+  color: var(--teal-400);
+}
+
+.results-screen__badge-list {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3) 0 0;
+  display: flex;
+  gap: var(--space-4);
+}
+
+.results-screen__badge-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--amber-400);
+}
+
+.results-screen__mastery-row {
+  margin-top: var(--space-4);
+}
+
+.results-screen__mastery-pair {
+  display: flex;
+  gap: var(--space-6);
+  margin-top: var(--space-2);
+}
+
+.results-screen__decisions {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.decision-card {
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+}
+
+.decision-card--correct {
+  border-color: var(--teal-400);
+}
+
+.decision-card--weaker {
+  border-color: var(--rose-400);
+}
+
+.decision-card__choice {
+  margin: 0 0 var(--space-2);
+}
+
+.decision-card__why,
+.decision-card__principle,
+.decision-card__stronger {
+  margin: var(--space-1) 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.decision-card__stronger {
+  color: var(--teal-400);
+}
+
+.results-screen__improved-example {
+  background: var(--surface-raised);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  white-space: pre-wrap;
+  margin: var(--space-3) 0;
+}
+
+.results-screen__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}

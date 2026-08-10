@@ -1,0 +1,54 @@
+import type { ReactNode } from 'react'
+import type { Difficulty } from '../domain'
+import { Button } from '../components/ui'
+import './GameHostScreen.css'
+
+export interface GameHostScreenProps {
+  title: string
+  score: number
+  difficulty: Difficulty
+  hintsUsed: number
+  untimed: boolean
+  onHint: () => void
+  onExit: () => void
+  liveRegionMessage?: string
+  children: ReactNode
+}
+
+/** Minimal chrome shared by all three games: score, difficulty, hint, exit. */
+export function GameHostScreen({
+  title,
+  score,
+  difficulty,
+  hintsUsed,
+  untimed,
+  onHint,
+  onExit,
+  liveRegionMessage,
+  children,
+}: GameHostScreenProps) {
+  return (
+    <div className="game-host">
+      <header className="game-host__bar">
+        <h1 className="game-host__title">{title}</h1>
+        <div className="game-host__stats data-text">
+          <span>Score {score}</span>
+          <span>Difficulty {difficulty}</span>
+          {untimed && <span className="game-host__untimed">Untimed</span>}
+        </div>
+        <div className="game-host__controls">
+          <Button variant="secondary" onClick={onHint}>
+            Hint ({hintsUsed} used)
+          </Button>
+          <Button variant="ghost" onClick={onExit}>
+            Exit
+          </Button>
+        </div>
+      </header>
+      <div className="visually-hidden" role="status" aria-live="polite">
+        {liveRegionMessage}
+      </div>
+      <div className="game-host__body">{children}</div>
+    </div>
+  )
+}

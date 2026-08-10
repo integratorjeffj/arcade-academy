@@ -1,0 +1,37 @@
+.shell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.shell__nav {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-panel);
+}
+
+.shell__nav-item {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.shell__nav-item:hover {
+  color: var(--text-primary);
+}
+
+.shell__nav-item--active {
+  color: var(--amber-400);
+  border-color: var(--amber-400);
+}
+
+.shell__main {
+  flex-grow: 1;
+}
