@@ -12,7 +12,7 @@ Mirrors Section 9 of the build mission. Check off at each commit.
 - [x] 8. Game 1: Prompt Stack (reducer, tests, renderer, content)
 - [x] 9. Game 2: Context Crossing (reducer, tests, renderer, content)
 - [x] 10. Game 3: Hallucination Defender (reducer, tests, renderer, content)
-- [ ] 11. Boss challenges + declarative rubric engine + tests
+- [x] 11. Boss challenges + declarative rubric engine + tests
 - [ ] 12. ChatGPT provider pack (verify zero engine changes)
 - [ ] 13. Accessibility pass: keyboard, focus order, ARIA, contrast, reduced motion, untimed mode, mute
 - [ ] 14. Audio: Web Audio API generated tones, muted by default
