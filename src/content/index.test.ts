@@ -26,4 +26,13 @@ describe('content index', () => {
     const ids = promptStack.map((c) => c.id)
     expect(new Set(ids).size).toBe(ids.length) // every challenge id is unique
   })
+
+  it('registers 6 Context Crossing challenges spanning all three difficulties', () => {
+    const pack = getContentPack('general')
+    const contextCrossing = pack?.challenges.filter((c) => c.gameMode === 'context-crossing') ?? []
+    expect(contextCrossing).toHaveLength(6)
+    expect(new Set(contextCrossing.map((c) => c.difficulty))).toEqual(new Set([1, 2, 3]))
+    const ids = contextCrossing.map((c) => c.id)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
 })
