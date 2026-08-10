@@ -72,6 +72,27 @@ function ChallengeResultsBody({
         )}
       </Panel>
 
+      {(result.falsePositives !== undefined || result.falseNegatives !== undefined) && (
+        <Panel className="results-screen__calibration">
+          <h2>Calibration</h2>
+          <dl className="results-screen__stat-grid data-text">
+            <div>
+              <dt>False negatives</dt>
+              <dd>{result.falseNegatives ?? 0}</dd>
+            </div>
+            <div>
+              <dt>False positives</dt>
+              <dd>{result.falsePositives ?? 0}</dd>
+            </div>
+          </dl>
+          <p className="results-screen__calibration-note">
+            False negatives are unsupported claims that reached the work product. False positives
+            are well-supported claims that got rejected. Rejecting everything to be safe still has a
+            cost: it shows up here as false positives, not as caution.
+          </p>
+        </Panel>
+      )}
+
       {outcome.badgesEarned.length > 0 && (
         <Panel className="results-screen__badges" variant="raised">
           <h2>Badge earned</h2>

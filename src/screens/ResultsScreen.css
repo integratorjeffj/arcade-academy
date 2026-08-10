@@ -37,6 +37,12 @@
   color: var(--teal-400);
 }
 
+.results-screen__calibration-note {
+  margin-top: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
 .results-screen__badge-list {
   list-style: none;
   padding: 0;

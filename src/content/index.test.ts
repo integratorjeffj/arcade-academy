@@ -35,4 +35,14 @@ describe('content index', () => {
     const ids = contextCrossing.map((c) => c.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
+
+  it('registers 8 Hallucination Defender challenges spanning all three difficulties', () => {
+    const pack = getContentPack('general')
+    const hallucinationDefender =
+      pack?.challenges.filter((c) => c.gameMode === 'hallucination-defender') ?? []
+    expect(hallucinationDefender).toHaveLength(8)
+    expect(new Set(hallucinationDefender.map((c) => c.difficulty))).toEqual(new Set([1, 2, 3]))
+    const ids = hallucinationDefender.map((c) => c.id)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
 })

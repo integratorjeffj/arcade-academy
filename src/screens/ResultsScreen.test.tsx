@@ -82,4 +82,31 @@ describe('ResultsScreen', () => {
     )
     expect(screen.getByText('Prompt Structure')).toBeInTheDocument()
   })
+
+  it('does not show a calibration panel for games without false positive/negative tracking', () => {
+    render(
+      <ResultsScreen
+        screen={challengeResultsScreen()}
+        course={course}
+        onRetry={vi.fn()}
+        onContinue={vi.fn()}
+      />,
+    )
+    expect(screen.queryByText('Calibration')).not.toBeInTheDocument()
+  })
+
+  it('reports false positives and false negatives separately for Hallucination Defender', () => {
+    const screenState = challengeResultsScreen()
+    screenState.result.gameMode = 'hallucination-defender'
+    screenState.result.falsePositives = 2
+    screenState.result.falseNegatives = 1
+    render(
+      <ResultsScreen screen={screenState} course={course} onRetry={vi.fn()} onContinue={vi.fn()} />,
+    )
+    expect(screen.getByText('Calibration')).toBeInTheDocument()
+    expect(screen.getByText('False negatives')).toBeInTheDocument()
+    expect(screen.getByText('1')).toBeInTheDocument()
+    expect(screen.getByText('False positives')).toBeInTheDocument()
+    expect(screen.getByText('2')).toBeInTheDocument()
+  })
 })

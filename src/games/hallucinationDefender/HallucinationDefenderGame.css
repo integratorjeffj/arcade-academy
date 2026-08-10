@@ -1,0 +1,83 @@
+.hallucination-defender__work-product {
+  color: var(--text-muted);
+  margin-bottom: var(--space-6);
+  max-width: 48rem;
+  font-style: italic;
+}
+
+.hallucination-defender__claim {
+  max-width: 36rem;
+  margin: 0 auto var(--space-6);
+  background: var(--surface-raised);
+  border: 1px solid var(--amber-400);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  transition: opacity var(--transition-fast);
+}
+
+.hallucination-defender__claim-text {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  margin: 0;
+}
+
+.hallucination-defender__timer-track {
+  margin-top: var(--space-4);
+  height: 4px;
+  background: var(--surface-panel);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.hallucination-defender__timer-fill {
+  height: 100%;
+  background: var(--rose-400);
+  transition: width 80ms linear;
+}
+
+.hallucination-defender__hint {
+  margin-top: var(--space-3);
+  color: var(--teal-400);
+  font-size: var(--text-sm);
+}
+
+.hallucination-defender__categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.hallucination-defender__category {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--text-base);
+  font-weight: 600;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-panel);
+  color: var(--text-primary);
+}
+
+.hallucination-defender__category:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.hallucination-defender__category--supported:hover:not(:disabled) {
+  border-color: var(--teal-400);
+}
+
+.hallucination-defender__category--needsVerification:hover:not(:disabled) {
+  border-color: var(--amber-400);
+}
+
+.hallucination-defender__category--unsupported:hover:not(:disabled) {
+  border-color: var(--rose-400);
+}
+
+.hallucination-defender__category--opinion:hover:not(:disabled) {
+  border-color: var(--plum-400);
+}
