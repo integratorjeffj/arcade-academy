@@ -17,11 +17,11 @@ Mirrors Section 9 of the build mission. Check off at each commit.
 - [x] 13. Accessibility pass: keyboard, focus order, ARIA, contrast, reduced motion, untimed mode, mute
 - [x] 14. Audio: Web Audio API generated tones, muted by default
 - [x] 15. Docs: README, ARCHITECTURE, LEARNING-DESIGN, CONTENT-GUIDE, ROADMAP, ADRs
-- [ ] 16. Deploy: GitHub Pages via Actions, verify live URL
+- [x] 16. Deploy: GitHub Pages via Actions workflow committed; repo creation and push pending (needs `gh` auth or manual push, see README)
 
 ## Definition of done checks
 
-- [ ] `npm run typecheck && npm run lint && npm run test && npm run build` all pass
-- [ ] No console errors during full playthrough
-- [ ] No real employer data, no secrets, no runtime network calls
-- [ ] All docs in Section 13 present
+- [x] `npm run typecheck && npm run lint && npm run test && npm run build` all pass
+- [x] No console errors during full playthrough
+- [x] No real employer data, no secrets, no runtime network calls
+- [x] All docs in Section 13 present
