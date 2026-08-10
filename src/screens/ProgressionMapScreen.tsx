@@ -1,5 +1,6 @@
 import type { Course, PlayerProfile } from '../domain'
 import { getLevelUnlockState, getSkillMastery, getSkillsForLevel } from '../app/selectors'
+import { getBossChallenge } from '../content/registry'
 import { Button, MasteryBar, Panel } from '../components/ui'
 import './ProgressionMapScreen.css'
 
@@ -7,9 +8,15 @@ export interface ProgressionMapScreenProps {
   profile: PlayerProfile
   course: Course
   onBack: () => void
+  onPlayBoss: (bossChallengeId: string) => void
 }
 
-export function ProgressionMapScreen({ profile, course, onBack }: ProgressionMapScreenProps) {
+export function ProgressionMapScreen({
+  profile,
+  course,
+  onBack,
+  onPlayBoss,
+}: ProgressionMapScreenProps) {
   const levels = [...course.levels].sort((a, b) => a.order - b.order)
 
   return (
@@ -25,6 +32,18 @@ export function ProgressionMapScreen({ profile, course, onBack }: ProgressionMap
         {levels.map((level) => {
           const { unlocked, requirementText } = getLevelUnlockState(profile, course, level)
           const skills = getSkillsForLevel(course, level)
+          const bossChallenge = level.bossChallengeId
+            ? getBossChallenge(course.providerId, level.bossChallengeId)
+            : undefined
+          const bestBossScore = level.bossChallengeId
+            ? profile.bossAttempts
+                .filter((b) => b.bossChallengeId === level.bossChallengeId)
+                .reduce<number | null>(
+                  (best, b) => (best === null || b.rubricScore > best ? b.rubricScore : best),
+                  null,
+                )
+            : null
+
           return (
             <li key={level.id}>
               <Panel
@@ -57,6 +76,18 @@ export function ProgressionMapScreen({ profile, course, onBack }: ProgressionMap
                   ))}
                 </ul>
                 {!unlocked && <p className="progression-level__requirement">{requirementText}</p>}
+                {unlocked && bossChallenge && (
+                  <div className="progression-level__boss">
+                    <p className="progression-level__boss-status">
+                      {bestBossScore === null
+                        ? 'Boss challenge not yet attempted.'
+                        : `Best boss score: ${Math.round(bestBossScore * 100)}%${bestBossScore >= 0.7 ? ' (passed)' : ''}`}
+                    </p>
+                    <Button variant="primary" onClick={() => onPlayBoss(bossChallenge.id)}>
+                      {bestBossScore === null ? 'Take boss challenge' : 'Retake boss challenge'}
+                    </Button>
+                  </div>
+                )}
               </Panel>
             </li>
           )

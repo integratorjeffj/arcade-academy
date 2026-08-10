@@ -1,0 +1,105 @@
+.boss-game {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.boss-game__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.boss-game__body {
+  flex-grow: 1;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.boss-game__scenario {
+  font-size: var(--text-lg);
+  margin: 0 0 var(--space-2);
+}
+
+.boss-game__instructions {
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.boss-game__components {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.boss-game__component {
+  position: relative;
+  text-align: left;
+  background: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--text-primary);
+}
+
+.boss-game__component--selected {
+  border-color: var(--teal-400);
+  background: var(--surface-raised);
+}
+
+.boss-game__order {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  color: var(--teal-400);
+  font-size: var(--text-xs);
+}
+
+.boss-game__component-label {
+  display: block;
+  font-weight: 600;
+}
+
+.boss-game__component-description {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  margin-top: var(--space-1);
+}
+
+.boss-game__lane-options {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+
+.boss-game__lane-option {
+  background: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--text-primary);
+}
+
+.boss-game__lane-option--selected {
+  border-color: var(--amber-400);
+  color: var(--amber-400);
+}
+
+.boss-game__submit {
+  display: flex;
+  justify-content: flex-end;
+}

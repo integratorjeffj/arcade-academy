@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { difficultySchema } from './common'
 
 export const rubricTestSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('containsComponent'), component: z.string().min(1) }),
@@ -49,6 +50,7 @@ export const bossChallengeSchema = z.object({
   providerId: z.string().min(1),
   scenario: z.string().min(1),
   instructions: z.string().min(1),
+  difficulty: difficultySchema,
   componentOptions: z.array(bossComponentOptionSchema).min(1),
   decisionLanes: z.array(bossDecisionLaneSchema),
   rubric: z.array(rubricCriterionSchema).min(1),

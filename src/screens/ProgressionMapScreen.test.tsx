@@ -38,6 +38,7 @@ describe('ProgressionMapScreen', () => {
         profile={profile('general')}
         course={courseFor('general', 'Prompt Foundations')}
         onBack={vi.fn()}
+        onPlayBoss={vi.fn()}
       />,
     )
     expect(screen.getByText(/Prompt Foundations/)).toBeInTheDocument()
@@ -47,6 +48,7 @@ describe('ProgressionMapScreen', () => {
         profile={profile('chatgpt')}
         course={courseFor('chatgpt', 'Custom Instructions')}
         onBack={vi.fn()}
+        onPlayBoss={vi.fn()}
       />,
     )
     expect(screen.getByText(/Custom Instructions/)).toBeInTheDocument()

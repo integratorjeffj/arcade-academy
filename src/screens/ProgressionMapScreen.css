@@ -67,3 +67,20 @@
   color: var(--plum-400);
   font-size: var(--text-sm);
 }
+
+.progression-level__boss {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.progression-level__boss-status {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  margin: 0;
+}

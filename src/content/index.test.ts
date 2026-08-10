@@ -45,4 +45,10 @@ describe('content index', () => {
     const ids = hallucinationDefender.map((c) => c.id)
     expect(new Set(ids).size).toBe(ids.length)
   })
+
+  it('registers 2 General AI boss challenges, including the meeting-summary task', () => {
+    const pack = getContentPack('general')
+    expect(pack?.bossChallenges).toHaveLength(2)
+    expect(pack?.bossChallenges.some((b) => b.id === 'boss-meeting-summary')).toBe(true)
+  })
 })

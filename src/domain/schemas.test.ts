@@ -191,6 +191,7 @@ describe('bossChallengeSchema', () => {
       providerId: 'general',
       scenario: 'Summarize a meeting for stakeholders.',
       instructions: 'Select the components a strong summary needs.',
+      difficulty: 2,
       componentOptions: [{ id: 'decisions', label: 'Decisions', description: 'x' }],
       decisionLanes: [],
       rubric: [

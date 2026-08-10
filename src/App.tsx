@@ -22,6 +22,7 @@ import { ProviderSelectScreen } from './screens/ProviderSelectScreen'
 import { DashboardScreen } from './screens/DashboardScreen'
 import { ProgressionMapScreen } from './screens/ProgressionMapScreen'
 import { GameScreen } from './screens/GameScreen'
+import { BossGame } from './games/boss/BossGame'
 import { ResultsScreen } from './screens/ResultsScreen'
 import { ProfileScreen } from './screens/ProfileScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
@@ -155,6 +156,7 @@ function App() {
             profile={player}
             course={course}
             onBack={() => navigate({ name: 'dashboard' })}
+            onPlayBoss={(bossChallengeId) => navigate({ name: 'boss', bossChallengeId })}
           />
         </Shell>
       )
@@ -244,12 +246,15 @@ function App() {
 
     case 'boss': {
       const bossChallenge = getBossChallenge(player.providerId, state.screen.bossChallengeId)
-      if (!bossChallenge) {
+      const bossLevel = course.levels.find((l) => l.id === bossChallenge?.levelId)
+      if (!bossChallenge || !bossLevel) {
         navigate({ name: 'dashboard' })
         return null
       }
       return (
-        <BossPlaceholder
+        <BossGame
+          bossChallenge={bossChallenge}
+          skillIds={bossLevel.skillIds}
           onExit={() => navigate({ name: 'dashboard' })}
           onComplete={(result: BossResult) => {
             const { profile: nextProfile, outcome } = applyBossResult({
@@ -305,24 +310,6 @@ function exportProgressAsJson(player: PlayerProfile) {
   link.download = 'ai-arcade-academy-progress.json'
   link.click()
   URL.revokeObjectURL(url)
-}
-
-// Boss challenge play UI lands in the boss challenge build step; this keeps
-// the state machine wiring complete in the meantime.
-function BossPlaceholder({
-  onExit,
-}: {
-  onExit: () => void
-  onComplete: (result: BossResult) => void
-}) {
-  return (
-    <div style={{ padding: '2rem' }}>
-      <p>Boss challenge play is coming soon.</p>
-      <button type="button" onClick={onExit}>
-        Back
-      </button>
-    </div>
-  )
 }
 
 export default App
