@@ -9,6 +9,7 @@ import {
 import { GameHostScreen } from '../../screens/GameHostScreen'
 import { useGameLoop } from '../useGameLoop'
 import type { GameComponentProps } from '../gameProps'
+import { audioEngine } from '../../audio/AudioEngine'
 import './HallucinationDefenderGame.css'
 
 const CATEGORIES: ClaimCategory[] = ['supported', 'needsVerification', 'unsupported', 'opinion']
@@ -71,6 +72,13 @@ export function HallucinationDefenderGame({
     : 'All claims sorted.'
   const liveRegionMessage = [resultAnnouncement, nextAnnouncement].filter(Boolean).join(' ')
 
+  function classify(category: ClaimCategory) {
+    if (!currentClaim) return
+    if (currentClaim.correctCategories.includes(category)) audioEngine.playScore()
+    else audioEngine.playMistake()
+    dispatch({ type: 'CLASSIFY', claimId: currentClaim.id, category })
+  }
+
   return (
     <GameHostScreen
       title={title}
@@ -118,9 +126,7 @@ export function HallucinationDefenderGame({
             type="button"
             className={`hallucination-defender__category hallucination-defender__category--${category}`}
             disabled={!currentClaim}
-            onClick={() =>
-              currentClaim && dispatch({ type: 'CLASSIFY', claimId: currentClaim.id, category })
-            }
+            onClick={() => classify(category)}
           >
             {CLAIM_CATEGORY_LABELS[category]}
           </button>

@@ -26,6 +26,7 @@ import { BossGame } from './games/boss/BossGame'
 import { ResultsScreen } from './screens/ResultsScreen'
 import { ProfileScreen } from './screens/ProfileScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
+import { audioEngine } from './audio/AudioEngine'
 
 const repository = new LocalStoragePlayerRepository()
 const analytics = new MultiAnalyticsSink([new ConsoleAnalyticsSink(), new InMemoryAnalyticsSink()])
@@ -59,6 +60,10 @@ function App() {
     const root = document.documentElement
     root.classList.toggle('reduce-motion', state.player?.settings.reducedMotion ?? false)
   }, [state.player?.settings.reducedMotion])
+
+  useEffect(() => {
+    audioEngine.setMuted(state.player?.settings.muted ?? true)
+  }, [state.player?.settings.muted])
 
   const bossChallengeProviderId = useMemo(() => getBossChallengeProviderMap(), [])
 
@@ -224,6 +229,9 @@ function App() {
               bossChallengeProviderId,
             })
             updatePlayer(nextProfile)
+            audioEngine.playSuccess()
+            if (outcome.newLevel > outcome.previousLevel) audioEngine.playLevelUp()
+            if (outcome.badgesEarned.length > 0) audioEngine.playBadge()
             analytics.track({
               type: 'challenge_completed',
               challengeId: result.challengeId,
@@ -269,6 +277,9 @@ function App() {
               bossChallengeProviderId,
             })
             updatePlayer(nextProfile)
+            audioEngine.playSuccess()
+            if (outcome.newLevel > outcome.previousLevel) audioEngine.playLevelUp()
+            if (outcome.badgesEarned.length > 0) audioEngine.playBadge()
             analytics.track({
               type: 'boss_challenge_completed',
               bossChallengeId: result.bossChallengeId,

@@ -10,6 +10,7 @@ import {
 import { GameHostScreen } from '../../screens/GameHostScreen'
 import { useGameLoop } from '../useGameLoop'
 import type { GameComponentProps } from '../gameProps'
+import { audioEngine } from '../../audio/AudioEngine'
 import './PromptStackGame.css'
 
 export function PromptStackGame({
@@ -51,6 +52,13 @@ export function PromptStackGame({
 
   function placedTokensFor(slot: PromptSlot) {
     return state.tokens.filter((t) => state.placements[t.id] === slot)
+  }
+
+  function placeToken(slot: PromptSlot) {
+    if (!currentToken) return
+    if (slot === currentToken.correctSlot) audioEngine.playScore()
+    else audioEngine.playMistake()
+    dispatch({ type: 'PLACE_TOKEN', tokenId: currentToken.id, slot })
   }
 
   const previousToken = state.currentIndex > 0 ? state.tokens[state.currentIndex - 1] : null
@@ -105,9 +113,7 @@ export function PromptStackGame({
             type="button"
             className="prompt-stack__slot"
             disabled={!currentToken}
-            onClick={() =>
-              currentToken && dispatch({ type: 'PLACE_TOKEN', tokenId: currentToken.id, slot })
-            }
+            onClick={() => placeToken(slot)}
           >
             <span className="prompt-stack__slot-label">{PROMPT_SLOT_LABELS[slot]}</span>
             <ul className="prompt-stack__slot-items">
@@ -123,10 +129,7 @@ export function PromptStackGame({
         type="button"
         className="prompt-stack__discard"
         disabled={!currentToken}
-        onClick={() =>
-          currentToken &&
-          dispatch({ type: 'PLACE_TOKEN', tokenId: currentToken.id, slot: 'discard' })
-        }
+        onClick={() => placeToken('discard')}
       >
         <span className="prompt-stack__slot-label">Discard</span>
         <ul className="prompt-stack__slot-items">

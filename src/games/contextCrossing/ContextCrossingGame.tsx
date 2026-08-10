@@ -8,6 +8,7 @@ import {
 import { GameHostScreen } from '../../screens/GameHostScreen'
 import { useGameLoop } from '../useGameLoop'
 import type { GameComponentProps } from '../gameProps'
+import { audioEngine } from '../../audio/AudioEngine'
 import './ContextCrossingGame.css'
 
 export function ContextCrossingGame({
@@ -63,6 +64,13 @@ export function ContextCrossingGame({
     .filter(Boolean)
     .join(' ')
 
+  function chooseOption(optionId: string, correct: boolean) {
+    if (!currentLane) return
+    if (correct) audioEngine.playScore()
+    else audioEngine.playMistake()
+    dispatch({ type: 'CHOOSE_OPTION', laneId: currentLane.id, optionId })
+  }
+
   return (
     <GameHostScreen
       title={title}
@@ -91,9 +99,7 @@ export function ContextCrossingGame({
                   key={option.id}
                   type="button"
                   className={`context-crossing__option${tried ? ' context-crossing__option--tried' : ''}${isHinted ? ' context-crossing__option--hint' : ''}`}
-                  onClick={() =>
-                    dispatch({ type: 'CHOOSE_OPTION', laneId: currentLane.id, optionId: option.id })
-                  }
+                  onClick={() => chooseOption(option.id, option.correct)}
                 >
                   {option.label}
                   {tried && <span className="context-crossing__tried-note"> (already tried)</span>}
