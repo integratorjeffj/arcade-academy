@@ -2,13 +2,13 @@
 
 Mirrors Section 9 of the build mission. Check off at each commit.
 
-- [ ] 1. Scaffold: Vite + React + TS, ESLint, Prettier, Vitest, .gitignore
-- [ ] 2. Domain types + zod schemas (`src/domain/`)
-- [ ] 3. Engine core: XP, level, mastery, unlocks, adaptive difficulty, badges, spaced review (+ 48.3 grinding-cap test)
-- [ ] 4. Persistence: PlayerRepository, LocalStorage impl, versioned schema, migration hook
-- [ ] 5. Analytics: typed events, in-memory sink
-- [ ] 6. Design system: CSS tokens, type scale, segmented mastery bar, buttons, panels, focus states
-- [ ] 7. Shell + screens: Welcome, Provider select, Dashboard, Progression map, Game host, Results/coaching, Profile, Settings
+- [x] 1. Scaffold: Vite + React + TS, ESLint, Prettier, Vitest, .gitignore
+- [x] 2. Domain types + zod schemas (`src/domain/`)
+- [x] 3. Engine core: XP, level, mastery, unlocks, adaptive difficulty, badges, spaced review (+ 48.3 grinding-cap test)
+- [x] 4. Persistence: PlayerRepository, LocalStorage impl, versioned schema, migration hook
+- [x] 5. Analytics: typed events, in-memory sink
+- [x] 6. Design system: CSS tokens, type scale, segmented mastery bar, buttons, panels, focus states
+- [x] 7. Shell + screens: Welcome, Provider select, Dashboard, Progression map, Game host, Results/coaching, Profile, Settings
 - [ ] 8. Game 1: Prompt Stack (reducer, tests, renderer, content)
 - [ ] 9. Game 2: Context Crossing (reducer, tests, renderer, content)
 - [ ] 10. Game 3: Hallucination Defender (reducer, tests, renderer, content)
