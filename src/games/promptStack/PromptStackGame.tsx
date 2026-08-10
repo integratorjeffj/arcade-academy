@@ -53,9 +53,20 @@ export function PromptStackGame({
     return state.tokens.filter((t) => state.placements[t.id] === slot)
   }
 
-  const liveRegionMessage = currentToken
-    ? `Token ${state.currentIndex + 1} of ${state.tokens.length}: ${currentToken.label}.`
+  const previousToken = state.currentIndex > 0 ? state.tokens[state.currentIndex - 1] : null
+  const resultAnnouncement = previousToken
+    ? (() => {
+        const placedSlot = state.placements[previousToken.id]
+        const correct = placedSlot === previousToken.correctSlot
+        return correct
+          ? `${previousToken.label}: correct, ${PROMPT_SLOT_LABELS[placedSlot]}. Score ${scoreSoFar}.`
+          : `${previousToken.label}: routed to ${PROMPT_SLOT_LABELS[placedSlot]}, the stronger fit was ${PROMPT_SLOT_LABELS[previousToken.correctSlot]}. Score ${scoreSoFar}.`
+      })()
     : ''
+  const nextAnnouncement = currentToken
+    ? `Token ${state.currentIndex + 1} of ${state.tokens.length}: ${currentToken.label}.`
+    : 'All tokens placed.'
+  const liveRegionMessage = [resultAnnouncement, nextAnnouncement].filter(Boolean).join(' ')
 
   return (
     <GameHostScreen

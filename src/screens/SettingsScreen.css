@@ -48,6 +48,6 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  color: var(--rose-400);
+  color: var(--rose-300);
   font-size: var(--text-sm);
 }

@@ -4,6 +4,11 @@
   --ink-800: #161c23;
   --ink-700: #1f2831;
   --ink-500: #4a5761;
+  /* ink-500 measures ~2-2.5:1 against every ground color, well under WCAG AA.
+     ink-400 is a lighter step in the same slate family used wherever gray
+     needs to carry actual text or a visible border, so it can clear 4.5:1
+     (text) / 3:1 (non-text) against ink-900, ink-800, and ink-700 alike. */
+  --ink-400: #8894a0;
   --paper: #e8ebed;
 
   /* Accents. Amber is score/active/primary CTA. Teal is mastery/progress.
@@ -13,14 +18,20 @@
   --teal-400: #3fa9a0;
   --plum-400: #8a6ba8;
   --rose-400: #c4574f;
+  /* Lighter tints for small body text: plum-400/rose-400 read at ~3.9-4.4:1 on
+     these panels, enough for borders and large labels (3:1) but short of the
+     4.5:1 AA text minimum. Use these -300 tints wherever plum/rose colors
+     actual reading text; keep -400 for borders, backgrounds, and icons. */
+  --plum-300: #a688c2;
+  --rose-300: #d9847d;
 
   --border-subtle: var(--ink-700);
-  --border-strong: var(--ink-500);
+  --border-strong: var(--ink-400);
   --surface-page: var(--ink-900);
   --surface-panel: var(--ink-800);
   --surface-raised: var(--ink-700);
   --text-primary: var(--paper);
-  --text-muted: var(--ink-500);
+  --text-muted: var(--ink-400);
 
   /* Type */
   --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;

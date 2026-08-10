@@ -61,7 +61,7 @@
 }
 
 .cabinet__soon {
-  color: var(--plum-400);
+  color: var(--plum-300);
   font-size: var(--text-sm);
   margin: 0;
 }

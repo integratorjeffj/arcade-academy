@@ -23,7 +23,6 @@
 }
 
 .progression-level--locked {
-  opacity: 0.75;
   border-style: dashed;
   border-color: var(--plum-400);
 }
@@ -37,14 +36,14 @@
 
 .progression-level__badge {
   font-size: var(--text-xs);
-  color: var(--plum-400);
+  color: var(--plum-300);
   border: 1px solid var(--plum-400);
   border-radius: var(--radius-sm);
   padding: 2px var(--space-2);
 }
 
 .progression-level__badge--locked {
-  color: var(--rose-400);
+  color: var(--rose-300);
   border-color: var(--rose-400);
 }
 
@@ -64,7 +63,7 @@
 
 .progression-level__requirement {
   margin-top: var(--space-4);
-  color: var(--plum-400);
+  color: var(--plum-300);
   font-size: var(--text-sm);
 }
 

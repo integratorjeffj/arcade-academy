@@ -65,8 +65,7 @@
 }
 
 .profile-badge--locked {
-  color: var(--plum-400);
-  opacity: 0.75;
+  color: var(--plum-300);
 }
 
 .profile-badge__name {

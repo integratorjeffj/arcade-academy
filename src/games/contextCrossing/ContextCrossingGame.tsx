@@ -49,9 +49,19 @@ export function ContextCrossingGame({
   // picks advance immediately and clear it.
   const lastWrongOption = currentLane?.options.find((o) => o.id === state.lastChoiceOptionId)
 
-  const liveRegionMessage = currentLane
-    ? `Lane ${state.currentLaneIndex + 1} of ${state.lanes.length}: ${currentLane.prompt}`
+  const previousLane = state.currentLaneIndex > 0 ? state.lanes[state.currentLaneIndex - 1] : null
+  // Advancing only ever happens on a correct choice, so if we just moved to a
+  // new lane (no wrong option pending here), the previous lane was correct.
+  const advancedAnnouncement = previousLane && !lastWrongOption ? `Correct. Score ${score}.` : ''
+  const wrongAnnouncement = lastWrongOption
+    ? `${lastWrongOption.consequence} ${currentLane?.coaching.principle}. Try again.`
     : ''
+  const nextAnnouncement = currentLane
+    ? `Lane ${state.currentLaneIndex + 1} of ${state.lanes.length}: ${currentLane.prompt}`
+    : 'All lanes complete.'
+  const liveRegionMessage = [advancedAnnouncement, wrongAnnouncement, nextAnnouncement]
+    .filter(Boolean)
+    .join(' ')
 
   return (
     <GameHostScreen

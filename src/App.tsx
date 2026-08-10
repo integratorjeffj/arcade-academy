@@ -55,6 +55,11 @@ function App() {
     root.classList.toggle('high-contrast', state.player?.settings.highContrast ?? false)
   }, [state.player?.settings.highContrast])
 
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.toggle('reduce-motion', state.player?.settings.reducedMotion ?? false)
+  }, [state.player?.settings.reducedMotion])
+
   const bossChallengeProviderId = useMemo(() => getBossChallengeProviderMap(), [])
 
   if (!state.loaded) return null

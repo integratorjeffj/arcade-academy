@@ -51,9 +51,25 @@ export function HallucinationDefenderGame({
     return claim && c.category !== 'unsorted' && claim.correctCategories.includes(c.category)
   }).length
 
-  const liveRegionMessage = currentClaim
-    ? `Claim ${state.currentIndex + 1} of ${state.claims.length}: ${currentClaim.text}`
+  const previousClaim = state.currentIndex > 0 ? state.claims[state.currentIndex - 1] : null
+  const resultAnnouncement = previousClaim
+    ? (() => {
+        const classification = state.classifications[previousClaim.id]
+        if (classification?.category === 'unsorted') {
+          return `Left unsorted and auto-accepted into the work product. Score ${score}.`
+        }
+        const category = classification?.category
+        const correct = category !== undefined && previousClaim.correctCategories.includes(category)
+        const chosenLabel = category ? CLAIM_CATEGORY_LABELS[category] : 'unclassified'
+        return correct
+          ? `Classified as ${chosenLabel}: correct. Score ${score}.`
+          : `Classified as ${chosenLabel}: the stronger fit was ${CLAIM_CATEGORY_LABELS[previousClaim.correctCategories[0]]}. Score ${score}.`
+      })()
     : ''
+  const nextAnnouncement = currentClaim
+    ? `Claim ${state.currentIndex + 1} of ${state.claims.length}: ${currentClaim.text}`
+    : 'All claims sorted.'
+  const liveRegionMessage = [resultAnnouncement, nextAnnouncement].filter(Boolean).join(' ')
 
   return (
     <GameHostScreen

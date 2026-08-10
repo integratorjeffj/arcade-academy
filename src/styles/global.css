@@ -78,7 +78,7 @@ a {
 /* High contrast override, toggled from Settings. Meaning is never carried by
    color alone anywhere in the app, so this only needs to sharpen edges. */
 .high-contrast {
-  --border-subtle: var(--ink-500);
+  --border-subtle: var(--ink-400);
   --border-strong: var(--paper);
   --text-muted: var(--paper);
 }
@@ -92,4 +92,16 @@ a {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Manual override toggled from Settings, for players whose OS setting doesn't
+   reflect their preference here. Mirrors the media query above exactly. */
+.reduce-motion,
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
