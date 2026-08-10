@@ -1,4 +1,4 @@
-# AI Arcade Academy — Build Checklist
+# AI Arcade Academy: Build Checklist
 
 Mirrors Section 9 of the build mission. Check off at each commit.
 
@@ -20,6 +20,7 @@ Mirrors Section 9 of the build mission. Check off at each commit.
 - [ ] 16. Deploy: GitHub Pages via Actions, verify live URL
 
 ## Definition of done checks
+
 - [ ] `npm run typecheck && npm run lint && npm run test && npm run build` all pass
 - [ ] No console errors during full playthrough
 - [ ] No real employer data, no secrets, no runtime network calls

@@ -158,8 +158,7 @@ export function DashboardScreen({
                 <li key={l.id}>
                   <strong>{l.title}</strong>
                   <span className="dashboard__muted">
-                    {' '}
-                    — {getLevelUnlockState(profile, course, l).requirementText}
+                    : {getLevelUnlockState(profile, course, l).requirementText}
                   </span>
                 </li>
               ))}
