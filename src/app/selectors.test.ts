@@ -124,8 +124,14 @@ describe('getOverallMastery', () => {
 })
 
 describe('pickRecommendedChallenge', () => {
-  it('returns null when no challenges are registered yet for the current level', () => {
-    expect(pickRecommendedChallenge(freshProfile(), 'general', course)).toBeNull()
+  it('recommends a challenge from the current level once content is registered', () => {
+    const challenge = pickRecommendedChallenge(freshProfile(), 'general', course)
+    expect(challenge).not.toBeNull()
+    expect(challenge?.skillIds).toContain('prompt-structure')
+  })
+
+  it('returns null when the provider has no registered content at all', () => {
+    expect(pickRecommendedChallenge(freshProfile(), 'nonexistent-provider', course)).toBeNull()
   })
 })
 

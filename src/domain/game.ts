@@ -165,5 +165,7 @@ export const challengeResultSchema = z.object({
   decisions: z.array(decisionRecordSchema),
   falsePositives: z.number().int().min(0).optional(),
   falseNegatives: z.number().int().min(0).optional(),
+  /** Game-specific XP-only bonus (e.g. Prompt Stack's structure bonus). Never affects accuracy. */
+  bonusXp: z.number().int().optional(),
 })
 export type ChallengeResult = z.infer<typeof challengeResultSchema>

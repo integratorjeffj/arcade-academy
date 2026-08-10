@@ -84,12 +84,13 @@ export function applyChallengeResult(params: {
 
   const attempts = [...params.profile.attempts, newAttempt].slice(-ATTEMPTS_HISTORY_CAP)
 
-  const xpAwarded = calculateChallengeXp({
+  const baseXp = calculateChallengeXp({
     difficulty: result.difficulty,
     accuracy: result.accuracy,
     hintsUsed: result.hintsUsed,
     isFirstCompletion,
   })
+  const xpAwarded = Math.max(0, baseXp + (result.bonusXp ?? 0))
   const previousLevel = calculateLevel(params.profile.totalXp)
   const totalXp = params.profile.totalXp + xpAwarded
   const newLevel = calculateLevel(totalXp)

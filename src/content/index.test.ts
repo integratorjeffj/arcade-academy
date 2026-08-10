@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { badges, getAllProviders, getCourse } from './index'
+import { badges, getAllProviders, getContentPack, getCourse } from './index'
 
 describe('content index', () => {
   it('registers the general provider on import', () => {
@@ -16,5 +16,14 @@ describe('content index', () => {
 
   it('exposes 12 badge definitions', () => {
     expect(badges).toHaveLength(12)
+  })
+
+  it('registers 8 Prompt Stack challenges spanning all three difficulties', () => {
+    const pack = getContentPack('general')
+    const promptStack = pack?.challenges.filter((c) => c.gameMode === 'prompt-stack') ?? []
+    expect(promptStack).toHaveLength(8)
+    expect(new Set(promptStack.map((c) => c.difficulty))).toEqual(new Set([1, 2, 3]))
+    const ids = promptStack.map((c) => c.id)
+    expect(new Set(ids).size).toBe(ids.length) // every challenge id is unique
   })
 })

@@ -9,20 +9,24 @@ export interface GameHostScreenProps {
   difficulty: Difficulty
   hintsUsed: number
   untimed: boolean
+  paused?: boolean
   onHint: () => void
+  onTogglePause?: () => void
   onExit: () => void
   liveRegionMessage?: string
   children: ReactNode
 }
 
-/** Minimal chrome shared by all three games: score, difficulty, hint, exit. */
+/** Minimal chrome shared by all three games: score, difficulty, hint, pause, exit. */
 export function GameHostScreen({
   title,
   score,
   difficulty,
   hintsUsed,
   untimed,
+  paused = false,
   onHint,
+  onTogglePause,
   onExit,
   liveRegionMessage,
   children,
@@ -40,6 +44,11 @@ export function GameHostScreen({
           <Button variant="secondary" onClick={onHint}>
             Hint ({hintsUsed} used)
           </Button>
+          {onTogglePause && (
+            <Button variant="secondary" onClick={onTogglePause}>
+              {paused ? 'Resume' : 'Pause'}
+            </Button>
+          )}
           <Button variant="ghost" onClick={onExit}>
             Exit
           </Button>
@@ -48,7 +57,9 @@ export function GameHostScreen({
       <div className="visually-hidden" role="status" aria-live="polite">
         {liveRegionMessage}
       </div>
-      <div className="game-host__body">{children}</div>
+      <div className="game-host__body">
+        {paused ? <p className="game-host__paused">Paused. Press Resume to continue.</p> : children}
+      </div>
     </div>
   )
 }
