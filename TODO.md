@@ -9,9 +9,9 @@ Mirrors Section 9 of the build mission. Check off at each commit.
 - [x] 5. Analytics: typed events, in-memory sink
 - [x] 6. Design system: CSS tokens, type scale, segmented mastery bar, buttons, panels, focus states
 - [x] 7. Shell + screens: Welcome, Provider select, Dashboard, Progression map, Game host, Results/coaching, Profile, Settings
-- [ ] 8. Game 1: Prompt Stack (reducer, tests, renderer, content)
-- [ ] 9. Game 2: Context Crossing (reducer, tests, renderer, content)
-- [ ] 10. Game 3: Hallucination Defender (reducer, tests, renderer, content)
+- [x] 8. Game 1: Prompt Stack (reducer, tests, renderer, content)
+- [x] 9. Game 2: Context Crossing (reducer, tests, renderer, content)
+- [x] 10. Game 3: Hallucination Defender (reducer, tests, renderer, content)
 - [ ] 11. Boss challenges + declarative rubric engine + tests
 - [ ] 12. ChatGPT provider pack (verify zero engine changes)
 - [ ] 13. Accessibility pass: keyboard, focus order, ARIA, contrast, reduced motion, untimed mode, mute
