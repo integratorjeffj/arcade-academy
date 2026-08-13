@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useReducer, useState } from 'react'
 import type { ContextCrossingPayload, Lane, LaneOption, LaneType } from '../../domain'
 import {
   SIGNAL_PENALTY,
@@ -8,9 +8,16 @@ import {
 } from '../../engine'
 import { GameHostScreen } from '../../screens/GameHostScreen'
 import { useGameLoop } from '../useGameLoop'
+import { useActionKey, useGridMovementKeys, type Direction } from '../useGridMovement'
 import type { GameComponentProps } from '../gameProps'
 import { audioEngine } from '../../audio/AudioEngine'
-import { BadgeIcon, TutorialOverlay, type BadgeIconShape, type TutorialStep } from '../../components/ui'
+import {
+  BadgeIcon,
+  DPad,
+  TutorialOverlay,
+  type BadgeIconShape,
+  type TutorialStep,
+} from '../../components/ui'
 import { hasTutorialBeenSeen, markTutorialSeen } from '../tutorialSeen'
 import './ContextCrossingGame.css'
 
@@ -19,19 +26,19 @@ const TUTORIAL_KEY = 'context-crossing'
 const TUTORIAL_STEPS: TutorialStep[] = [
   {
     title: 'Cross the workflow, stage by stage',
-    body: 'Each run is a crossing broken into stages. Your token moves along the road as you clear each one.',
+    body: 'Each run is a crossing broken into stages. You pilot a token across a road of strategy lanes, one stage at a time.',
   },
   {
-    title: 'Steer into a lane',
-    body: 'Every stage lays out a few lanes, one per strategy. Use Left and Right (or click a lane) to line up your token, then commit with Enter, Space, or a click.',
+    title: 'Steer, then cross',
+    body: 'Use Left/Right (or A/D, or the on-screen pad) to line your token up with a lane. Press Up, W, Enter, or Space to cross into it -- that commits to that strategy.',
+  },
+  {
+    title: 'Prefer clicking?',
+    body: 'A plain "Choose directly" list is always available below the road and does exactly the same thing, with no piloting required.',
   },
   {
     title: 'Watch your signal',
-    body: 'Picking the wrong lane bounces you back -- it does not end the run, but it costs signal (your confidence meter) and breaks your streak. Read the workflow error, then try again.',
-  },
-  {
-    title: 'Early gaps can resurface',
-    body: 'A weak decision early in the crossing can come back to cost you later, when a downstream stage depends on it.',
+    body: 'Crossing into the wrong lane bounces you back -- it does not end the run, but it costs signal (your confidence meter) and breaks your streak. Read the workflow error, then try again.',
   },
   {
     title: 'Cross to the far side',
@@ -207,13 +214,14 @@ export function ContextCrossingGame({
               </div>
             )}
 
-            <LaneCrossing
+            <SignalRoad
               key={currentLane.id}
               lane={currentLane}
               icon={LANE_TYPE_ICON[currentLane.type]}
               wrongOptionIds={state.wrongOptionIdsForCurrentLane}
               lastWrongOptionId={state.lastChoiceOptionId}
               hintActive={state.hintRequestedForCurrent}
+              paused={paused || showTutorial}
               onChoose={chooseOption}
             />
 
@@ -237,16 +245,17 @@ export function ContextCrossingGame({
 }
 
 /**
- * Owns the steering cursor and DOM focus for one stage's lanes. Mounted with
- * key={lane.id} by the parent so a fresh instance (and fresh focusedIndex
- * state) is created whenever the stage changes -- no effect-based reset needed.
+ * Owns the strafe position for one stage's road. Mounted with key={lane.id}
+ * by the parent so a fresh instance (and fresh position state) is created
+ * whenever the stage changes -- no effect-based reset needed.
  */
-function LaneCrossing({
+function SignalRoad({
   lane,
   icon,
   wrongOptionIds,
   lastWrongOptionId,
   hintActive,
+  paused,
   onChoose,
 }: {
   lane: Lane
@@ -254,63 +263,81 @@ function LaneCrossing({
   wrongOptionIds: string[]
   lastWrongOptionId: string | null
   hintActive: boolean
+  paused: boolean
   onChoose: (optionId: string, correct: boolean) => void
 }) {
-  const [focusedIndex, setFocusedIndex] = useState(0)
-  const pathRefs = useRef<(HTMLButtonElement | null)[]>([])
-
-  const lastWrongIndex = lastWrongOptionId
-    ? lane.options.findIndex((o) => o.id === lastWrongOptionId)
-    : -1
-  const tokenIndex = lastWrongIndex >= 0 ? lastWrongIndex : focusedIndex
   const laneCount = lane.options.length
+  const [col, setCol] = useState(Math.floor((laneCount - 1) / 2))
 
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    let nextIndex: number | null = null
-    if (event.key === 'ArrowRight') {
-      event.preventDefault()
-      nextIndex = (focusedIndex + 1) % laneCount
-    } else if (event.key === 'ArrowLeft') {
-      event.preventDefault()
-      nextIndex = (focusedIndex - 1 + laneCount) % laneCount
-    }
-    if (nextIndex !== null) {
-      setFocusedIndex(nextIndex)
-      pathRefs.current[nextIndex]?.focus()
-    }
+  const isBounced = lastWrongOptionId !== null
+
+  function commit(index: number) {
+    const option = lane.options[index]
+    if (!option) return
+    setCol(index)
+    onChoose(option.id, option.correct)
   }
+
+  function handleMove(direction: Direction) {
+    if (direction === 'left') setCol((c) => Math.max(0, c - 1))
+    else if (direction === 'right') setCol((c) => Math.min(laneCount - 1, c + 1))
+    else if (direction === 'up') commit(col)
+  }
+
+  useGridMovementKeys(handleMove, !paused)
+  useActionKey(() => commit(col), !paused)
 
   return (
     <div className="crossing-road">
       <div className="crossing-road__token-rail">
         <div
-          className={`crossing-road__token${lastWrongIndex >= 0 ? ' crossing-road__token--bounced' : ''}`}
-          style={{ left: `${((tokenIndex + 0.5) / laneCount) * 100}%` }}
+          className={`crossing-road__token${isBounced ? ' crossing-road__token--bounced' : ''}`}
+          style={{ left: `${((col + 0.5) / laneCount) * 100}%` }}
           aria-hidden="true"
         >
           <RoadToken size={20} />
         </div>
       </div>
 
-      <div
-        className="crossing-road__lanes"
-        role="group"
-        aria-label="Choose a strategy to cross this stage"
-        onKeyDown={handleKeyDown}
-      >
+      <div className="crossing-road__lanes" aria-hidden="true">
         {lane.options.map((option, index) => (
           <PathTile
             key={option.id}
-            buttonRef={(el) => (pathRefs.current[index] = el)}
             option={option}
             icon={icon}
             tried={wrongOptionIds.includes(option.id)}
             hinted={hintActive && option.correct}
-            focused={index === focusedIndex}
-            onFocusPath={() => setFocusedIndex(index)}
-            onChoose={() => onChoose(option.id, option.correct)}
+            onChoose={() => commit(index)}
           />
         ))}
+      </div>
+
+      <div className="crossing-road__controls">
+        <DPad onMove={handleMove} disabled={paused} />
+        <p className="crossing-road__hint data-text">
+          Left/Right to steer &middot; Up, Enter, or Space to cross
+        </p>
+      </div>
+
+      <div className="crossing-road__direct" role="group" aria-label="Choose a strategy directly">
+        <p className="crossing-road__direct-label data-text">Choose directly</p>
+        <div className="crossing-road__direct-list">
+          {lane.options.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className={`crossing-road__direct-option${
+                wrongOptionIds.includes(option.id) ? ' crossing-road__direct-option--tried' : ''
+              }`}
+              onClick={() => onChoose(option.id, option.correct)}
+            >
+              {option.label}
+              {wrongOptionIds.includes(option.id) && (
+                <span className="visually-hidden"> (already tried)</span>
+              )}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   )
@@ -321,27 +348,19 @@ function PathTile({
   icon,
   tried,
   hinted,
-  focused,
-  buttonRef,
-  onFocusPath,
   onChoose,
 }: {
   option: LaneOption
   icon: BadgeIconShape
   tried: boolean
   hinted: boolean
-  focused: boolean
-  buttonRef: (el: HTMLButtonElement | null) => void
-  onFocusPath: () => void
   onChoose: () => void
 }) {
   return (
     <button
-      ref={buttonRef}
       type="button"
-      tabIndex={focused ? 0 : -1}
+      tabIndex={-1}
       className={`path-tile${tried ? ' path-tile--tried' : ''}${hinted ? ' path-tile--hint' : ''}`}
-      onFocus={onFocusPath}
       onClick={onChoose}
     >
       <span className="path-tile__sign">

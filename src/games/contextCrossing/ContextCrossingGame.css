@@ -223,6 +223,58 @@
   overflow: hidden;
 }
 
+.crossing-road__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.crossing-road__hint {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.crossing-road__direct {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.crossing-road__direct-label {
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: var(--text-xs);
+  margin: 0 0 var(--space-3);
+}
+
+.crossing-road__direct-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.crossing-road__direct-option {
+  background: var(--surface-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-4);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.crossing-road__direct-option:hover {
+  border-color: var(--teal-400);
+}
+
+.crossing-road__direct-option--tried {
+  border-color: var(--rose-400);
+  opacity: 0.7;
+}
+
 .path-tile {
   display: flex;
   flex-direction: column;

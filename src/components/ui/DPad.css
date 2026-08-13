@@ -1,0 +1,58 @@
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 2.5rem);
+  grid-template-rows: repeat(2, 2.5rem);
+  gap: 2px;
+  width: fit-content;
+}
+
+.dpad__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 0;
+}
+
+.dpad__button:hover:not(:disabled) {
+  border-color: var(--amber-400);
+  color: var(--amber-400);
+}
+
+.dpad__button:active:not(:disabled) {
+  background: var(--surface-panel);
+}
+
+.dpad__button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dpad__button--up {
+  grid-column: 2;
+  grid-row: 1;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+
+.dpad__button--left {
+  grid-column: 1;
+  grid-row: 2;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  transform: rotate(-90deg);
+}
+
+.dpad__button--right {
+  grid-column: 3;
+  grid-row: 2;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  transform: rotate(90deg);
+}
+
+.dpad__button--down {
+  grid-column: 2;
+  grid-row: 2;
+  transform: rotate(180deg);
+}
