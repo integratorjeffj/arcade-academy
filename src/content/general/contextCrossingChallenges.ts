@@ -104,7 +104,7 @@ export const contextCrossingChallenges: Challenge[] = (() => {
       id: 'cc1-l1',
       type: 'informationClassification',
       prompt:
-        'A customer emailed asking for a copy of their own account data. How should this request be classified?',
+        "Your AI assistant drafted a reply to a customer who emailed asking for a copy of their own account data. Before the draft goes out, how should this request be classified?",
       options: [
         classificationOption({
           id: 'a',
@@ -130,7 +130,7 @@ export const contextCrossingChallenges: Challenge[] = (() => {
     lane({
       id: 'cc1-l2',
       type: 'verifyBeforeUse',
-      prompt: 'Before sending any account data, what should happen first?',
+      prompt: "Before sending the AI's draft with any account data attached, what should happen first?",
       options: [
         {
           id: 'a',
@@ -160,7 +160,7 @@ export const contextCrossingChallenges: Challenge[] = (() => {
       id: 'cc2-l1',
       type: 'checkSources',
       prompt:
-        'An invoice arrives from a vendor requesting payment to a new bank account. What do you check first?',
+        "Your AI assistant summarized an invoice from a vendor requesting payment to a new bank account, and recommended paying it as routine. What do you check first?",
       options: [
         {
           id: 'a',
@@ -187,7 +187,7 @@ export const contextCrossingChallenges: Challenge[] = (() => {
     lane({
       id: 'cc2-l2',
       type: 'obtainApproval',
-      prompt: 'Who should sign off before this payment goes out?',
+      prompt: 'Who should sign off before the AI-recommended payment goes out?',
       options: [
         {
           id: 'a',
@@ -218,7 +218,8 @@ export const contextCrossingChallenges: Challenge[] = (() => {
     lane({
       id: 'cc3-l1',
       type: 'clarifyVsAssume',
-      prompt: "A stakeholder asks the team to 'make search better.' What should happen next?",
+      prompt:
+        "A stakeholder asked your AI assistant to 'make search better,' and it is already drafting a technical plan with no further detail. What should happen next?",
       options: [
         {
           id: 'a',
@@ -307,7 +308,7 @@ export const contextCrossingChallenges: Challenge[] = (() => {
       id: 'cc4-l1',
       type: 'informationClassification',
       prompt:
-        'Someone outside the data team asks to export the full customer contact list for a personal project. How should this list be classified?',
+        "Someone outside the data team asked your AI assistant to help export the full customer contact list for a personal project, and it started preparing the export. How should this list be classified?",
       options: [
         classificationOption({
           id: 'a',
@@ -334,7 +335,7 @@ export const contextCrossingChallenges: Challenge[] = (() => {
     lane({
       id: 'cc4-l2',
       type: 'obtainApproval',
-      prompt: 'What needs to happen before any export is created?',
+      prompt: "What needs to happen before the AI's export is actually created?",
       options: [
         {
           id: 'a',
@@ -362,7 +363,7 @@ export const contextCrossingChallenges: Challenge[] = (() => {
     lane({
       id: 'cc4-l3',
       type: 'verifyBeforeUse',
-      prompt: 'Before sending the export, what should be verified?',
+      prompt: "Before sending the AI's export, what should be verified?",
       options: [
         {
           id: 'a',
@@ -394,7 +395,7 @@ export const contextCrossingChallenges: Challenge[] = (() => {
       id: 'cc5-l1',
       type: 'checkSources',
       prompt:
-        "Marketing wants to publish an urgent post referencing a competitor's product recall. Where did that claim come from?",
+        "Marketing asked your AI assistant to draft an urgent post referencing a competitor's product recall, and it produced a draft. Before publishing it, where did that claim come from?",
       options: [
         {
           id: 'a',
@@ -448,7 +449,7 @@ export const contextCrossingChallenges: Challenge[] = (() => {
     lane({
       id: 'cc5-l3',
       type: 'clarifyVsAssume',
-      prompt: 'What tone or angle should the post take?',
+      prompt: "What tone or angle should the AI's draft take?",
       options: [
         {
           id: 'a',
@@ -476,7 +477,7 @@ export const contextCrossingChallenges: Challenge[] = (() => {
     lane({
       id: 'cc5-l4',
       type: 'obtainApproval',
-      prompt: 'Who needs to approve this post before it goes live?',
+      prompt: "Who needs to approve the AI's draft before it goes live?",
       options: [
         {
           id: 'a',
@@ -508,7 +509,7 @@ export const contextCrossingChallenges: Challenge[] = (() => {
       id: 'cc6-l1',
       type: 'informationClassification',
       prompt:
-        'A new contractor requests access to the internal reporting system. How should the access request itself be classified?',
+        "A new contractor asked your AI assistant, via the internal help chatbot, for access to the internal reporting system, and it drafted an approval. How should the access request itself be classified?",
       options: [
         classificationOption({
           id: 'a',
@@ -590,7 +591,7 @@ export const contextCrossingChallenges: Challenge[] = (() => {
     lane({
       id: 'cc6-l4',
       type: 'obtainApproval',
-      prompt: 'Who signs off on the final access grant?',
+      prompt: "Who signs off on the AI-drafted access grant?",
       options: [
         {
           id: 'a',
@@ -620,37 +621,37 @@ export const contextCrossingChallenges: Challenge[] = (() => {
     {
       id: 'context-crossing-account-data-request',
       difficulty: 1,
-      task: 'A customer emailed asking for a copy of their own account data.',
+      task: 'Your AI assistant drafted a reply to a customer who emailed asking for a copy of their own account data.',
       lanes: challenge1Lanes,
     },
     {
       id: 'context-crossing-vendor-invoice',
       difficulty: 1,
-      task: 'An invoice arrives from a vendor requesting payment to a new bank account.',
+      task: 'Your AI assistant summarized an invoice from a vendor requesting payment to a new bank account, and recommended paying it.',
       lanes: challenge2Lanes,
     },
     {
       id: 'context-crossing-ambiguous-search-request',
       difficulty: 2,
-      task: 'A stakeholder asks the team to make search better, with no further detail.',
+      task: "A stakeholder asked your AI assistant to make search better, and it is already drafting a technical plan with no further detail.",
       lanes: challenge3Lanes,
     },
     {
       id: 'context-crossing-customer-list-export',
       difficulty: 2,
-      task: 'Someone outside the data team asks to export the full customer contact list.',
+      task: 'Someone outside the data team asked your AI assistant to help export the full customer contact list, and it started preparing the export.',
       lanes: challenge4Lanes,
     },
     {
       id: 'context-crossing-competitor-recall-post',
       difficulty: 3,
-      task: "Marketing wants to publish an urgent post referencing a competitor's product recall.",
+      task: "Marketing asked your AI assistant to draft an urgent post referencing a competitor's product recall.",
       lanes: challenge5Lanes,
     },
     {
       id: 'context-crossing-contractor-access',
       difficulty: 3,
-      task: 'A new contractor requests access to the internal reporting system.',
+      task: 'A new contractor asked your AI assistant, via the internal help chatbot, for access to the internal reporting system.',
       lanes: challenge6Lanes,
     },
   ]
