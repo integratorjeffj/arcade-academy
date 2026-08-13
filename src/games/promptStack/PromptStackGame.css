@@ -20,6 +20,158 @@
   margin: 0;
 }
 
+.prompt-stack__carrying {
+  background: var(--surface-raised);
+  border: 1px solid var(--amber-400);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  max-width: 32rem;
+}
+
+.prompt-stack__carrying-label {
+  color: var(--amber-400);
+  text-transform: uppercase;
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  margin: 0 0 var(--space-1);
+}
+
+.prompt-stack__carrying-title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  margin: 0 0 var(--space-1);
+}
+
+.prompt-stack__carrying-text {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+/* Maze: the primary piloted interaction. */
+.maze {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.maze__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 2px;
+  aspect-ratio: 8 / 5;
+  max-width: 40rem;
+  background: var(--ink-700);
+  border-radius: var(--radius-md);
+  padding: 2px;
+  overflow: hidden;
+}
+
+.maze__cell {
+  min-width: 0;
+  background: var(--surface-page);
+}
+
+.maze__cell--room {
+  background: linear-gradient(180deg, var(--surface-raised), var(--surface-panel));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  overflow: hidden;
+}
+
+.maze__room-label {
+  font-size: 0.6rem;
+  line-height: 1.1;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.maze__pellet {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.maze__pellet-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber-400);
+}
+
+.maze__pellet-label {
+  font-size: 0.55rem;
+  line-height: 1.1;
+  color: var(--text-muted);
+  white-space: normal;
+  max-width: 3.4rem;
+  text-align: center;
+  background: var(--surface-page);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+.maze__ghost {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--rose-400);
+  transition:
+    left var(--transition-base),
+    top var(--transition-base);
+  pointer-events: none;
+}
+
+.maze__player {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--teal-400);
+  transition:
+    left var(--transition-fast),
+    top var(--transition-fast);
+  pointer-events: none;
+}
+
+.maze__player--carrying {
+  color: var(--amber-400);
+}
+
+.maze__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.maze__hint {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.prompt-stack__direct {
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.prompt-stack__direct-label {
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: var(--text-xs);
+  margin: 0;
+}
+
 /* Hand: cards you're holding, styled with real depth so they read as game pieces. */
 .prompt-stack__hand {
   display: flex;
