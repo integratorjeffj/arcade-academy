@@ -1,5 +1,5 @@
-import { useEffect, useReducer, useState } from 'react'
-import type { ContextCrossingPayload, LaneOption, LaneType } from '../../domain'
+import { useEffect, useReducer, useRef, useState, type KeyboardEvent } from 'react'
+import type { ContextCrossingPayload, Lane, LaneOption, LaneType } from '../../domain'
 import {
   SIGNAL_PENALTY,
   computeContextCrossingResult,
@@ -19,19 +19,19 @@ const TUTORIAL_KEY = 'context-crossing'
 const TUTORIAL_STEPS: TutorialStep[] = [
   {
     title: 'Cross the workflow, stage by stage',
-    body: 'Each run is a short workflow task, broken into stages. Your token moves along the board as you clear each one.',
+    body: 'Each run is a crossing broken into stages. Your token moves along the road as you clear each one.',
   },
   {
-    title: 'Choose a strategy',
-    body: 'At every stage you get a handful of strategy cards. Pick the one that matches how you would actually handle the situation.',
+    title: 'Steer into a lane',
+    body: 'Every stage lays out a few lanes, one per strategy. Use Left and Right (or click a lane) to line up your token, then commit with Enter, Space, or a click.',
   },
   {
     title: 'Watch your signal',
-    body: 'A wrong pick does not end the run, but it costs signal (your confidence meter) and breaks your streak. Read the workflow error, then try again.',
+    body: 'Picking the wrong lane bounces you back -- it does not end the run, but it costs signal (your confidence meter) and breaks your streak. Read the workflow error, then try again.',
   },
   {
     title: 'Early gaps can resurface',
-    body: 'A weak decision early in the workflow can come back to cost you later, when a downstream stage depends on it.',
+    body: 'A weak decision early in the crossing can come back to cost you later, when a downstream stage depends on it.',
   },
   {
     title: 'Cross to the far side',
@@ -80,9 +80,10 @@ export function ContextCrossingGame({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.status])
 
+  const currentLane = state.lanes[state.currentLaneIndex]
+
   if (state.status === 'complete') return null
 
-  const currentLane = state.lanes[state.currentLaneIndex]
   const score = Object.values(state.laneAttempts).filter((a) => a.correct).length
   const isFinalLane = state.currentLaneIndex === state.lanes.length - 1
   const earliestMiss = state.earlyMisses[0] ?? null
@@ -160,7 +161,7 @@ export function ContextCrossingGame({
                   i < state.currentLaneIndex ? ' context-crossing__node--passed' : ''
                 }${i === state.currentLaneIndex ? ' context-crossing__node--current' : ''}`}
               >
-                {i + 1}
+                {i === state.currentLaneIndex ? <RoadToken size={14} /> : i + 1}
               </div>
             ))}
           </div>
@@ -192,7 +193,7 @@ export function ContextCrossingGame({
         </div>
 
         {currentLane && (
-          <div className="context-crossing__lane">
+          <div className="context-crossing__lane" key={currentLane.id}>
             <p className="context-crossing__lane-prompt">{currentLane.prompt}</p>
 
             {isFinalLane && earliestMiss && (
@@ -206,23 +207,20 @@ export function ContextCrossingGame({
               </div>
             )}
 
-            <div className="context-crossing__cards">
-              {currentLane.options.map((option) => (
-                <StrategyCard
-                  key={option.id}
-                  option={option}
-                  icon={LANE_TYPE_ICON[currentLane.type]}
-                  tried={state.wrongOptionIdsForCurrentLane.includes(option.id)}
-                  hinted={state.hintRequestedForCurrent && option.correct}
-                  onChoose={() => chooseOption(option.id, option.correct)}
-                />
-              ))}
-            </div>
+            <LaneCrossing
+              key={currentLane.id}
+              lane={currentLane}
+              icon={LANE_TYPE_ICON[currentLane.type]}
+              wrongOptionIds={state.wrongOptionIdsForCurrentLane}
+              lastWrongOptionId={state.lastChoiceOptionId}
+              hintActive={state.hintRequestedForCurrent}
+              onChoose={chooseOption}
+            />
 
             {lastWrongOption && (
               <div className="context-crossing__consequence">
                 <p className="context-crossing__consequence-title data-text">
-                  Workflow error &middot; -{SIGNAL_PENALTY} signal
+                  Workflow error &middot; bounced back &middot; -{SIGNAL_PENALTY} signal
                 </p>
                 <p>{lastWrongOption.consequence}</p>
                 <p className="context-crossing__coaching">{currentLane.coaching.whyItMatters}</p>
@@ -238,28 +236,135 @@ export function ContextCrossingGame({
   )
 }
 
-function StrategyCard({
+/**
+ * Owns the steering cursor and DOM focus for one stage's lanes. Mounted with
+ * key={lane.id} by the parent so a fresh instance (and fresh focusedIndex
+ * state) is created whenever the stage changes -- no effect-based reset needed.
+ */
+function LaneCrossing({
+  lane,
+  icon,
+  wrongOptionIds,
+  lastWrongOptionId,
+  hintActive,
+  onChoose,
+}: {
+  lane: Lane
+  icon: BadgeIconShape
+  wrongOptionIds: string[]
+  lastWrongOptionId: string | null
+  hintActive: boolean
+  onChoose: (optionId: string, correct: boolean) => void
+}) {
+  const [focusedIndex, setFocusedIndex] = useState(0)
+  const pathRefs = useRef<(HTMLButtonElement | null)[]>([])
+
+  const lastWrongIndex = lastWrongOptionId
+    ? lane.options.findIndex((o) => o.id === lastWrongOptionId)
+    : -1
+  const tokenIndex = lastWrongIndex >= 0 ? lastWrongIndex : focusedIndex
+  const laneCount = lane.options.length
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    let nextIndex: number | null = null
+    if (event.key === 'ArrowRight') {
+      event.preventDefault()
+      nextIndex = (focusedIndex + 1) % laneCount
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault()
+      nextIndex = (focusedIndex - 1 + laneCount) % laneCount
+    }
+    if (nextIndex !== null) {
+      setFocusedIndex(nextIndex)
+      pathRefs.current[nextIndex]?.focus()
+    }
+  }
+
+  return (
+    <div className="crossing-road">
+      <div className="crossing-road__token-rail">
+        <div
+          className={`crossing-road__token${lastWrongIndex >= 0 ? ' crossing-road__token--bounced' : ''}`}
+          style={{ left: `${((tokenIndex + 0.5) / laneCount) * 100}%` }}
+          aria-hidden="true"
+        >
+          <RoadToken size={20} />
+        </div>
+      </div>
+
+      <div
+        className="crossing-road__lanes"
+        role="group"
+        aria-label="Choose a strategy to cross this stage"
+        onKeyDown={handleKeyDown}
+      >
+        {lane.options.map((option, index) => (
+          <PathTile
+            key={option.id}
+            buttonRef={(el) => (pathRefs.current[index] = el)}
+            option={option}
+            icon={icon}
+            tried={wrongOptionIds.includes(option.id)}
+            hinted={hintActive && option.correct}
+            focused={index === focusedIndex}
+            onFocusPath={() => setFocusedIndex(index)}
+            onChoose={() => onChoose(option.id, option.correct)}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function PathTile({
   option,
   icon,
   tried,
   hinted,
+  focused,
+  buttonRef,
+  onFocusPath,
   onChoose,
 }: {
   option: LaneOption
   icon: BadgeIconShape
   tried: boolean
   hinted: boolean
+  focused: boolean
+  buttonRef: (el: HTMLButtonElement | null) => void
+  onFocusPath: () => void
   onChoose: () => void
 }) {
   return (
     <button
+      ref={buttonRef}
       type="button"
-      className={`strategy-card${tried ? ' strategy-card--tried' : ''}${hinted ? ' strategy-card--hint' : ''}`}
+      tabIndex={focused ? 0 : -1}
+      className={`path-tile${tried ? ' path-tile--tried' : ''}${hinted ? ' path-tile--hint' : ''}`}
+      onFocus={onFocusPath}
       onClick={onChoose}
     >
-      <BadgeIcon shape={icon} size={22} />
-      <span className="strategy-card__label">{option.label}</span>
-      {tried && <span className="strategy-card__tried">Already tried</span>}
+      <span className="path-tile__sign">
+        <BadgeIcon shape={icon} size={20} />
+        <span className="path-tile__label">{option.label}</span>
+      </span>
+      <span className="path-tile__lane" aria-hidden="true" />
+      {tried && <span className="path-tile__tried">Already tried</span>}
     </button>
+  )
+}
+
+function RoadToken({ size = 18 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      role="presentation"
+      aria-hidden="true"
+    >
+      <path d="M12 3 L20 19 L12 15 L4 19 Z" />
+    </svg>
   )
 }
