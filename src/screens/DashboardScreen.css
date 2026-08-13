@@ -72,6 +72,34 @@
   opacity: 0.85;
 }
 
+.cabinet--strong {
+  border-color: var(--teal-400);
+  box-shadow: 0 0 0 1px var(--teal-400);
+}
+
+.cabinet--mastered {
+  border-color: var(--amber-400);
+  box-shadow: 0 0 0 1px var(--amber-400);
+}
+
+.cabinet h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cabinet__mastered-chip {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+  background: var(--amber-400);
+  color: var(--ink-900);
+}
+
 .cabinet__art {
   width: 3rem;
   height: 3rem;

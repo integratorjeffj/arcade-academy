@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Claim } from '../../domain'
 import {
   CLAIM_TIMEOUT_MS,
+  comboMultiplier,
   computeHallucinationDefenderResult,
   createInitialHallucinationDefenderState,
   hallucinationDefenderReducer,
@@ -121,6 +122,64 @@ describe('hallucinationDefenderReducer', () => {
     const after = hallucinationDefenderReducer(state, { type: 'TICK', deltaMs: 500 })
     expect(after).toBe(state)
   })
+
+  it('builds a combo across consecutive correct classifications', () => {
+    const claims = [claim({ id: 'c1' }), claim({ id: 'c2' }), claim({ id: 'c3' })]
+    let state = createInitialHallucinationDefenderState({ workProductSummary: 'x', claims })
+    state = hallucinationDefenderReducer(state, {
+      type: 'CLASSIFY',
+      claimId: 'c1',
+      category: 'supported',
+    })
+    expect(state.combo).toBe(1)
+    state = hallucinationDefenderReducer(state, {
+      type: 'CLASSIFY',
+      claimId: 'c2',
+      category: 'supported',
+    })
+    expect(state.combo).toBe(2)
+    expect(state.bestCombo).toBe(2)
+    expect(state.comboBonusPoints).toBeGreaterThan(0)
+  })
+
+  it('breaks the combo on a wrong classification without ending the run', () => {
+    const claims = [claim({ id: 'c1' }), claim({ id: 'c2' })]
+    let state = createInitialHallucinationDefenderState({ workProductSummary: 'x', claims })
+    state = hallucinationDefenderReducer(state, {
+      type: 'CLASSIFY',
+      claimId: 'c1',
+      category: 'unsupported',
+    }) // wrong, correct is 'supported'
+    expect(state.combo).toBe(0)
+    expect(state.status).toBe('playing')
+  })
+
+  it('breaks the combo on a timeout', () => {
+    const claims = [claim({ id: 'c1' }), claim({ id: 'c2' })]
+    let state = createInitialHallucinationDefenderState({ workProductSummary: 'x', claims })
+    state = hallucinationDefenderReducer(state, {
+      type: 'CLASSIFY',
+      claimId: 'c1',
+      category: 'supported',
+    })
+    expect(state.combo).toBe(1)
+    state = hallucinationDefenderReducer(state, { type: 'TICK', deltaMs: CLAIM_TIMEOUT_MS })
+    expect(state.combo).toBe(0)
+    expect(state.bestCombo).toBe(1)
+  })
+})
+
+describe('comboMultiplier', () => {
+  it('is 1.0x on the first correct pick of a fresh combo', () => {
+    expect(comboMultiplier(1)).toBe(1)
+  })
+
+  it('increases with combo length and caps out', () => {
+    expect(comboMultiplier(2)).toBeCloseTo(1.25, 5)
+    expect(comboMultiplier(4)).toBeCloseTo(1.75, 5)
+    expect(comboMultiplier(7)).toBe(2.5)
+    expect(comboMultiplier(20)).toBe(2.5)
+  })
 })
 
 describe('computeHallucinationDefenderResult', () => {
@@ -233,5 +292,28 @@ describe('computeHallucinationDefenderResult', () => {
     })
     expect(result.accuracy).toBe(0.5)
     expect(result.falseNegatives).toBe(1)
+  })
+
+  it('carries the combo bonus through as bonusXp', () => {
+    const claims = [claim({ id: 'c1' }), claim({ id: 'c2' })]
+    let state = createInitialHallucinationDefenderState({ workProductSummary: 'x', claims })
+    state = hallucinationDefenderReducer(state, {
+      type: 'CLASSIFY',
+      claimId: 'c1',
+      category: 'supported',
+    })
+    state = hallucinationDefenderReducer(state, {
+      type: 'CLASSIFY',
+      claimId: 'c2',
+      category: 'supported',
+    })
+    const result = computeHallucinationDefenderResult({
+      challengeId: 'c',
+      skillIds: [],
+      difficulty: 1,
+      state,
+    })
+    expect(result.bonusXp).toBe(state.comboBonusPoints)
+    expect(result.bonusXp).toBeGreaterThan(0)
   })
 })

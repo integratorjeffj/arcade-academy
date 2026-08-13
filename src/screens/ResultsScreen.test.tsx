@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Course } from '../domain'
 import type { ScreenState } from '../app/screenState'
@@ -46,6 +46,7 @@ function challengeResultsScreen(): Extract<ScreenState, { name: 'results'; kind:
       masteryChanges: [{ skillId: 'prompt-structure', previousMastery: 0, newMastery: 20 }],
       difficultyChanges: [],
       badgesEarned: [],
+      previousBestAccuracyForGameMode: null,
     },
   }
 }
@@ -103,10 +104,14 @@ describe('ResultsScreen', () => {
     render(
       <ResultsScreen screen={screenState} course={course} onRetry={vi.fn()} onContinue={vi.fn()} />,
     )
-    expect(screen.getByText('Calibration')).toBeInTheDocument()
-    expect(screen.getByText('False negatives')).toBeInTheDocument()
-    expect(screen.getByText('1')).toBeInTheDocument()
-    expect(screen.getByText('False positives')).toBeInTheDocument()
-    expect(screen.getByText('2')).toBeInTheDocument()
+    const calibrationHeading = screen.getByText('Calibration')
+    expect(calibrationHeading).toBeInTheDocument()
+    const calibrationPanel = calibrationHeading.closest('.arcade-panel')
+    expect(calibrationPanel).not.toBeNull()
+    const withinCalibration = within(calibrationPanel as HTMLElement)
+    expect(withinCalibration.getByText('False negatives')).toBeInTheDocument()
+    expect(withinCalibration.getByText('1')).toBeInTheDocument()
+    expect(withinCalibration.getByText('False positives')).toBeInTheDocument()
+    expect(withinCalibration.getByText('2')).toBeInTheDocument()
   })
 })

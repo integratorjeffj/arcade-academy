@@ -1,18 +1,66 @@
+.hallucination-defender {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 56rem;
+  margin: 0 auto;
+}
+
+.hallucination-defender__eyebrow {
+  color: var(--amber-400);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0;
+}
+
 .hallucination-defender__work-product {
   color: var(--text-muted);
-  margin-bottom: var(--space-6);
   max-width: 48rem;
+  margin: 0;
   font-style: italic;
 }
 
+.hallucination-defender__feedback {
+  margin: 0;
+  font-size: var(--text-sm);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  align-self: flex-start;
+}
+
+.hallucination-defender__feedback--correct {
+  color: var(--teal-400);
+  background: rgba(63, 169, 160, 0.12);
+}
+
+.hallucination-defender__feedback--miss {
+  color: var(--rose-300);
+  background: rgba(196, 87, 79, 0.12);
+}
+
 .hallucination-defender__claim {
+  position: relative;
   max-width: 36rem;
-  margin: 0 auto var(--space-6);
-  background: var(--surface-raised);
+  margin: 0 auto;
+  background: linear-gradient(160deg, var(--surface-raised), var(--surface-panel));
   border: 1px solid var(--amber-400);
   border-radius: var(--radius-lg);
   padding: var(--space-5);
-  transition: opacity var(--transition-fast);
+  box-shadow: 0 3px 0 var(--ink-900);
+}
+
+.hallucination-defender__combo-badge {
+  position: absolute;
+  top: -0.75rem;
+  right: var(--space-4);
+  background: var(--amber-400);
+  color: var(--ink-900);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
 }
 
 .hallucination-defender__claim-text {
@@ -23,7 +71,7 @@
 
 .hallucination-defender__timer-track {
   margin-top: var(--space-4);
-  height: 4px;
+  height: 5px;
   background: var(--surface-panel);
   border-radius: 2px;
   overflow: hidden;
@@ -31,8 +79,14 @@
 
 .hallucination-defender__timer-fill {
   height: 100%;
+  background: var(--teal-400);
+  transition:
+    width 80ms linear,
+    background var(--transition-base);
+}
+
+.hallucination-defender__timer-fill--urgent {
   background: var(--rose-400);
-  transition: width 80ms linear;
 }
 
 .hallucination-defender__hint {
@@ -41,43 +95,75 @@
   font-size: var(--text-sm);
 }
 
-.hallucination-defender__categories {
+.hallucination-defender__bins {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: var(--space-3);
-  max-width: 40rem;
+  max-width: 44rem;
   margin: 0 auto;
 }
 
-.hallucination-defender__category {
+.hallucination-defender__bin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
   padding: var(--space-4);
   border-radius: var(--radius-md);
   cursor: pointer;
   font-family: inherit;
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   font-weight: 600;
   border: 1px solid var(--border-subtle);
   background: var(--surface-panel);
   color: var(--text-primary);
+  box-shadow: 0 2px 0 var(--ink-900);
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
-.hallucination-defender__category:disabled {
+.hallucination-defender__bin:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.hallucination-defender__bin:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.hallucination-defender__bin:disabled {
   cursor: not-allowed;
   opacity: 0.6;
 }
 
-.hallucination-defender__category--supported:hover:not(:disabled) {
+.hallucination-defender__bin svg {
+  color: var(--text-muted);
+}
+
+.hallucination-defender__bin--supported:hover:not(:disabled) {
   border-color: var(--teal-400);
 }
+.hallucination-defender__bin--supported svg {
+  color: var(--teal-400);
+}
 
-.hallucination-defender__category--needsVerification:hover:not(:disabled) {
+.hallucination-defender__bin--needsVerification:hover:not(:disabled) {
   border-color: var(--amber-400);
 }
-
-.hallucination-defender__category--unsupported:hover:not(:disabled) {
-  border-color: var(--rose-400);
+.hallucination-defender__bin--needsVerification svg {
+  color: var(--amber-400);
 }
 
-.hallucination-defender__category--opinion:hover:not(:disabled) {
+.hallucination-defender__bin--unsupported:hover:not(:disabled) {
+  border-color: var(--rose-400);
+}
+.hallucination-defender__bin--unsupported svg {
+  color: var(--rose-300);
+}
+
+.hallucination-defender__bin--opinion:hover:not(:disabled) {
   border-color: var(--plum-400);
+}
+.hallucination-defender__bin--opinion svg {
+  color: var(--plum-300);
 }

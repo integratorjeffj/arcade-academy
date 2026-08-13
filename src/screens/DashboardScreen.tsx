@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import type { Course, PlayerProfile, Provider } from '../domain'
-import { calculateLevel, xpToNextLevel } from '../engine'
+import { calculateLevel, masteryBand, xpToNextLevel } from '../engine'
 import { getChallengesForSkill } from '../content/registry'
 import { getBadge } from '../content/badges'
 import {
@@ -10,6 +10,7 @@ import {
   getOverallMastery,
   getRecentBadges,
   getReviewsDue,
+  getSkillMastery,
   getSkillsForLevel,
   pickRecommendedChallenge,
 } from '../app/selectors'
@@ -40,6 +41,7 @@ const GAME_CABINETS = [
     description:
       'A deck of real prompt components. Route each card into the slot where it belongs, discard the noise, and submit a stack you would actually send.',
     skillTrained: 'Prompt structure',
+    skillIds: ['prompt-structure', 'prompt-precision'],
     icon: 'stack' as const,
   },
   {
@@ -49,15 +51,17 @@ const GAME_CABINETS = [
     description:
       'A short workflow task, staged as a crossing. Pick a strategy at each stage: a weak call costs signal, and can come back to bite you further down the line.',
     skillTrained: 'Workflow judgment',
+    skillIds: ['information-classification', 'verification-and-escalation'],
     icon: 'crossing' as const,
   },
   {
     gameMode: 'hallucination-defender' as const,
     title: 'Hallucination Defender',
-    tagline: 'Coming soon.',
+    tagline: 'Sort the signal from the noise, fast.',
     description:
-      'Sort claims by how well they are supported, scored on both what you missed and what you over-rejected. In development for the next release.',
+      'Claims land one at a time on the clock. Triage each into the right bin before it ships unreviewed, and chain correct calls into a combo multiplier.',
     skillTrained: 'Calibrated trust',
+    skillIds: ['claim-classification', 'calibrated-trust'],
     icon: 'shield' as const,
   },
 ]
@@ -147,17 +151,29 @@ export function DashboardScreen({
             const bestScore = getBestAccuracyForGameMode(profile, cabinet.gameMode)
             const difficulties = gameChallenges.map((c) => c.difficulty)
             const isComingSoon = gameChallenges.length === 0
+            const cabinetMastery =
+              cabinet.skillIds.reduce((sum, id) => sum + getSkillMastery(profile, id), 0) /
+              cabinet.skillIds.length
+            const cabinetBand = masteryBand(cabinetMastery)
+            const isCabinetMastered = cabinetBand === 'strong' || cabinetBand === 'mastered'
 
             return (
               <Panel
                 variant="raised"
                 key={cabinet.gameMode}
-                className={`cabinet${isComingSoon ? ' cabinet--soon' : ''}`}
+                className={`cabinet${isComingSoon ? ' cabinet--soon' : ''}${isCabinetMastered ? ` cabinet--${cabinetBand}` : ''}`}
               >
                 <div className={`cabinet__art cabinet__art--${cabinet.gameMode}`}>
                   <BadgeIcon shape={cabinet.icon as BadgeIconShape} size={32} />
                 </div>
-                <h3>{cabinet.title}</h3>
+                <h3>
+                  {cabinet.title}
+                  {isCabinetMastered && (
+                    <span className="cabinet__mastered-chip">
+                      {cabinetBand === 'mastered' ? 'Mastered' : 'Strong'}
+                    </span>
+                  )}
+                </h3>
                 <p className="cabinet__tagline">{cabinet.tagline}</p>
                 <p className="dashboard__muted">{cabinet.description}</p>
                 <dl className="cabinet__stats data-text">

@@ -50,12 +50,22 @@ function ChallengeResultsBody({
       ? 'Crossing complete'
       : result.gameMode === 'prompt-stack'
         ? 'Build complete'
-        : 'Results'
+        : result.gameMode === 'hallucination-defender'
+          ? 'Triage complete'
+          : 'Results'
+  const isNewBest =
+    outcome.previousBestAccuracyForGameMode !== null &&
+    result.accuracy > outcome.previousBestAccuracyForGameMode
+  const isPerfectStack = result.gameMode === 'prompt-stack' && result.accuracy === 1
 
   return (
     <>
       <Panel className="results-screen__summary">
-        <h1>{headline}</h1>
+        <div className="results-screen__headline-row">
+          <h1>{headline}</h1>
+          {isNewBest && <span className="results-screen__ribbon">New best</span>}
+          {isPerfectStack && <span className="results-screen__ribbon">Perfect stack</span>}
+        </div>
         <dl className="results-screen__stat-grid data-text">
           <div>
             <dt>{accuracyLabel}</dt>
@@ -82,6 +92,7 @@ function ChallengeResultsBody({
 
       {result.gameMode === 'prompt-stack' && <PromptStrengthBreakdown result={result} />}
       {result.gameMode === 'context-crossing' && <CrossingCompletePanel result={result} />}
+      {result.gameMode === 'hallucination-defender' && <TriageCompletePanel result={result} />}
 
       {(result.falsePositives !== undefined || result.falseNegatives !== undefined) && (
         <Panel className="results-screen__calibration">
@@ -313,6 +324,44 @@ function CrossingCompletePanel({ result }: { result: ChallengeResult }) {
           <p>{watchOutFor.strongerApproach}</p>
         </div>
       )}
+    </Panel>
+  )
+}
+
+const TRIAGE_RANKS = [
+  { min: 0.9, minBalance: 0.85, label: 'Signal Analyst' },
+  { min: 0.75, minBalance: 0.65, label: 'Sharp Eye' },
+  { min: 0.5, minBalance: 0, label: 'Field Reviewer' },
+]
+
+function computeTriageRank(accuracy: number, falsePositives: number, falseNegatives: number, itemCount: number): string {
+  const errorRate = itemCount === 0 ? 0 : (falsePositives + falseNegatives) / (itemCount * 2)
+  const balance = 1 - errorRate
+  for (const rank of TRIAGE_RANKS) {
+    if (accuracy >= rank.min && balance >= rank.minBalance) return rank.label
+  }
+  return 'Needs Recalibration'
+}
+
+function TriageCompletePanel({ result }: { result: ChallengeResult }) {
+  const falsePositives = result.falsePositives ?? 0
+  const falseNegatives = result.falseNegatives ?? 0
+  const rank = computeTriageRank(result.accuracy, falsePositives, falseNegatives, result.decisions.length)
+  const bestCombo = longestStreak(result.decisions)
+
+  return (
+    <Panel className="results-screen__crossing" variant="raised">
+      <h2>Rank: {rank}</h2>
+      <dl className="results-screen__stat-grid data-text">
+        <div>
+          <dt>Best combo</dt>
+          <dd>{bestCombo}</dd>
+        </div>
+        <div>
+          <dt>Claims sorted</dt>
+          <dd>{result.decisions.length}</dd>
+        </div>
+      </dl>
     </Panel>
   )
 }

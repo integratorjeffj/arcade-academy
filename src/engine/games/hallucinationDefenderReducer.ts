@@ -18,6 +18,15 @@ export const CLAIM_CATEGORY_LABELS: Record<ClaimCategory, string> = {
 /** A claim is "accepted" into the work product if it lands here; "unsorted" only happens via timeout. */
 const ACCEPTING_CATEGORIES: ClaimCategory[] = ['supported', 'opinion']
 
+/** Combo scoring: each correct-in-a-row raises the multiplier, capped; base points per correct pick is 10. */
+const COMBO_BASE_POINTS = 10
+const COMBO_STEP = 0.25
+const COMBO_STEP_CAP = 6
+
+export function comboMultiplier(combo: number): number {
+  return 1 + Math.min(Math.max(combo - 1, 0), COMBO_STEP_CAP) * COMBO_STEP
+}
+
 export interface ClaimClassification {
   category: ClaimCategory | 'unsorted'
   autoAccepted: boolean
@@ -31,6 +40,11 @@ export interface HallucinationDefenderState {
   hintRequestedForCurrent: boolean
   descendProgress: number
   elapsedMs: number
+  /** Consecutive correct classifications right now; resets on a miss or timeout. */
+  combo: number
+  bestCombo: number
+  /** Points earned above the flat baseline purely from chaining combos, feeds bonusXp. */
+  comboBonusPoints: number
   status: 'playing' | 'complete'
 }
 
@@ -50,6 +64,9 @@ export function createInitialHallucinationDefenderState(
     hintRequestedForCurrent: false,
     descendProgress: 0,
     elapsedMs: 0,
+    combo: 0,
+    bestCombo: 0,
+    comboBonusPoints: 0,
     status: payload.claims.length === 0 ? 'complete' : 'playing',
   }
 }
@@ -74,6 +91,8 @@ function advance(
  * Pure reducer: (state, action) => state. In untimed mode the caller simply
  * never dispatches TICK, so descendProgress never reaches the timeout and a
  * claim never auto-accepts -- reaction time is never the only path through.
+ * A correct classification chains into a combo multiplier; a miss (wrong
+ * category or timeout) breaks the combo but never ends the run.
  */
 export function hallucinationDefenderReducer(
   state: HallucinationDefenderState,
@@ -92,7 +111,7 @@ export function hallucinationDefenderReducer(
           ...state.classifications,
           [current.id]: { category: 'unsorted' as const, autoAccepted: true },
         }
-        return { ...state, elapsedMs, classifications, ...advance(state) }
+        return { ...state, elapsedMs, classifications, combo: 0, ...advance(state) }
       }
 
       return { ...state, elapsedMs, descendProgress }
@@ -110,7 +129,25 @@ export function hallucinationDefenderReducer(
         ...state.classifications,
         [current.id]: { category: action.category, autoAccepted: false },
       }
-      return { ...state, classifications, ...advance(state) }
+
+      const correct = current.correctCategories.includes(action.category)
+      if (!correct) {
+        return { ...state, classifications, combo: 0, ...advance(state) }
+      }
+
+      const combo = state.combo + 1
+      const bestCombo = Math.max(state.bestCombo, combo)
+      const points = Math.round(COMBO_BASE_POINTS * comboMultiplier(combo))
+      const comboBonusPoints = state.comboBonusPoints + (points - COMBO_BASE_POINTS)
+
+      return {
+        ...state,
+        classifications,
+        combo,
+        bestCombo,
+        comboBonusPoints,
+        ...advance(state),
+      }
     }
 
     default:
@@ -167,5 +204,6 @@ export function computeHallucinationDefenderResult(params: {
     decisions,
     falsePositives,
     falseNegatives,
+    bonusXp: state.comboBonusPoints,
   }
 }

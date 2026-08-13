@@ -70,6 +70,26 @@ describe('applyChallengeResult', () => {
     expect(second.outcome.xpAwarded).toBe(90)
   })
 
+  it('reports no previous best on the first attempt at a game mode, then tracks it', () => {
+    const first = applyChallengeResult({
+      profile: baseProfile(),
+      result: baseResult({ accuracy: 0.5 }),
+      sessionId: 'session-1',
+      now: 1000,
+      bossChallengeProviderId: {},
+    })
+    expect(first.outcome.previousBestAccuracyForGameMode).toBeNull()
+
+    const second = applyChallengeResult({
+      profile: first.profile,
+      result: baseResult({ accuracy: 1 }),
+      sessionId: 'session-1',
+      now: 2000,
+      bossChallengeProviderId: {},
+    })
+    expect(second.outcome.previousBestAccuracyForGameMode).toBe(0.5)
+  })
+
   it('records a mastery change for every skill covered', () => {
     const { outcome } = applyChallengeResult({
       profile: baseProfile(),

@@ -33,6 +33,8 @@ export interface ChallengeOutcome {
   masteryChanges: SkillMasteryChange[]
   difficultyChanges: SkillDifficultyChange[]
   badgesEarned: string[]
+  /** Best accuracy for this game mode before this run, or null if this is the first attempt at it. */
+  previousBestAccuracyForGameMode: number | null
 }
 
 function mostRecentAttempt(attempts: Attempt[], skillId: string): Attempt | null {
@@ -61,6 +63,14 @@ export function applyChallengeResult(params: {
     (a) => a.challengeId === result.challengeId,
   )
   const previousAttemptForPrimarySkill = mostRecentAttempt(params.profile.attempts, primarySkillId)
+
+  const priorAttemptsForGameMode = params.profile.attempts.filter(
+    (a) => a.gameMode === result.gameMode,
+  )
+  const previousBestAccuracyForGameMode =
+    priorAttemptsForGameMode.length === 0
+      ? null
+      : Math.max(...priorAttemptsForGameMode.map((a) => a.accuracy))
 
   const totalClaims = result.decisions.length || 1
   const newAttempt: Attempt = {
@@ -176,6 +186,7 @@ export function applyChallengeResult(params: {
       masteryChanges,
       difficultyChanges,
       badgesEarned,
+      previousBestAccuracyForGameMode,
     },
   }
 }
